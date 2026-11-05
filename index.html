@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metro Monterrey</title>
+</head>
+<body>
+    <style reference="stylesheet" href="style.css"></style>
+    <script src="script.js"></script>
+    <h1>Metro Monterrey</h1>
+    <div class="place-container">
+        <div class="origin-container">
+            <input type="text" id="originInput" placeholder="Origen">
+        </div>
+        <div class="destination-container">
+            <input type="text" id="destinationInput" placeholder="Destino">
+        </div>
+        <div id="resultContainer"></div>
+    </div>
+    <div class="options-container">
+        <div class="disabled-option">
+            <input type="checkbox" id ="disabledInput" value="minusvalido"> <!-- value: valor que envio al servidor si la casilla está activa -->
+            <label for="disabledInput">Minusválido</label>
+        </div>
+        <div class="rain-option">
+            <input type="checkbox" id="rainInput" value="lluvia">
+            <label for="rainInput">Lluvia</label>
+        </div>
+
+    </div>
+
+    <div class="map-container">
+        <img src="mapa.png" alt="Mapa del Metro de Monterrey" id="metroMap">
+    </div>
+    
+
+</body>
+</html>

@@ -58,7 +58,7 @@ class Buscador:
 
     def heuristica(self,a,b):
         heuristica = geodesic(coordenadas[a], coordenadas[b]).km
-        print(a,"-",b,": ",heuristica) #para depurar
+        # print(a,"-",b,": ",heuristica) #para depurar
         return heuristica
 
     def pesos(self,a,b):
@@ -148,6 +148,14 @@ class Buscador:
         elif (a == ("LOS ÁNGELES", "L3") and b == ("HOSPITAL METROPOLITANO", "L3")) or (b == ("LOS ÁNGELES", "L3") and a == ("HOSPITAL METROPOLITANO", "L3")):
             peso =  3
         return peso
+
+    def getPeso(self, path):
+        peso = 0
+        for i in range(len(path)-1):
+            nodo1 = path[i]
+            nodo2 = path[i+1]
+            peso += self.G[nodo1][nodo2]['weight']
+        return peso
     
 
 lineas = [
@@ -181,7 +189,7 @@ lineas = [
         "CUAUHTÉMOC",
         "ALAMEDA",
         "FUNDADORES",
-        "PADRE MEIR",
+        "PADRE MIER",
         "GRAL. I. ZARAGOZA"
         ], 
     ["HOSPITAL METROPOLITANO",
@@ -226,7 +234,7 @@ coordenadas = {
     ("CUAUHTÉMOC", "L2"): (25.6861521, -100.3169342),
     ("ALAMEDA", "L2"): (25.6770739, -100.3183371),
     ("FUNDADORES", "L2"): (25.6722980, -100.3188206),
-    ("PADRE MEIR", "L2"): (25.6686110, -100.3154609),
+    ("PADRE MIER", "L2"): (25.6686110, -100.3154609),
     ("GRAL. I. ZARAGOZA", "L2"): (25.6678001, -100.3102761),
     ("HOSPITAL METROPOLITANO", "L3"): (25.7139782, -100.2733317),
     ("LOS ÁNGELES", "L3"): (25.7071934, -100.2831688),
@@ -257,6 +265,8 @@ if path != None:
     path.remove(("Inicio", "L0"))
     path.remove(("Fin", "L0"))
     print("El camino más corto entre", origen, "y", destino, "es:", path)
+    peso = buscador.getPeso(path)
+    print(peso)
     grafo = Buscador.crearGrafoRuta(path)
     nx.draw(grafo, with_labels=True, font_weight='bold', node_color='lightblue', node_size=2000, font_size=10)
     plt.show()

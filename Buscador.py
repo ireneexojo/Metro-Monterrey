@@ -129,7 +129,7 @@ class Buscador:
         elif (a == ("PADRE MIER", "L2") and b == ("GRAL. I. ZARAGOZA", "L2")) or ( b == ("PADRE MIER", "L2") and a == ("GRAL. I. ZARAGOZA", "L2")):
             peso =  1
         elif (a == ("GRAL. I. ZARAGOZA", "L2") and b == ("GRAL. I. ZARAGOZA", "L3")) or (b == ("GRAL. I. ZARAGOZA", "L2") and a == ("GRAL. I. ZARAGOZA", "L3")):
-            peso =  2 #tTRANSBORDO
+            peso =  2 #TRANSBORDO
         
         elif (a == ("GRAL. I. ZARAGOZA", "L3") and b == ("SANTA LUCÍA", "L3")) or ( b == ("GRAL. I. ZARAGOZA", "L3") and a == ("SANTA LUCÍA", "L3")):
             peso =  3

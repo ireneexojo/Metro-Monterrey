@@ -21,8 +21,8 @@ class Buscador:
             self.G.add_edge(nodoIni, (origen, linea), weight=0, tipo="linea")
         for linea in self.estaciones[destino]:
             self.G.add_edge(nodoFin, (destino, linea), weight=0, tipo="linea")
-        coordenadas[("Fin", "L0")] = coordenadas[(destino, self.estaciones[destino][0])]
-        coordenadas[("Inicio", "L0")] = coordenadas[(origen, self.estaciones[origen][0])]
+        coordenadas[("Fin", "L0")] = coordenadas[(destino, self.estaciones[destino][0])] #coordenadas de Fin = coordenadas destino
+        coordenadas[("Inicio", "L0")] = coordenadas[(origen, self.estaciones[origen][0])] ##coordenadas de Inicio = coordenadas origen
 
 
         path = nx.astar_path(self.G, nodoIni, nodoFin, heuristic=self.heuristica, weight="weight")
@@ -58,7 +58,7 @@ class Buscador:
 
     def heuristica(self,a,b):
         heuristica = geodesic(coordenadas[a], coordenadas[b]).km
-        print(a,"-",b,": ",heuristica)
+        print(a,"-",b,": ",heuristica) #para depurar
         return heuristica
 
     def pesos(self,a,b):

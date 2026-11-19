@@ -25,7 +25,7 @@ class Buscador:
         coordenadas[("Inicio", "L0")] = coordenadas[(origen, self.estaciones[origen][0])]
 
 
-        path = nx.astar_path(self.G, nodoIni, nodoFin)
+        path = nx.astar_path(self.G, nodoIni, nodoFin, heuristic=self.heuristica, weight="weight")
         return path
 
     def crearGrafo(self, lineas):
@@ -36,12 +36,12 @@ class Buscador:
                 self.estaciones[estacion].append("L" + str(lin))
                 self.G.add_node((estacion, "L" + str(lin)))
                 for i in range (len(linea)-1):
-                    self.G.add_edge((linea[i], "L" + str(lin)), (linea[i + 1], "L" + str(lin)), weight=1, tipo="linea")
+                    self.G.add_edge((linea[i], "L" + str(lin)), (linea[i + 1], "L" + str(lin)), weight=self.pesos((linea[i], "L" + str(lin)),(linea[i + 1], "L" + str(lin))), tipo="linea")
 
         for estacion, lins in self.estaciones.items():
             if(len(lins) > 1):
                 for i in range(len(lins)-1):
-                    self.G.add_edge((estacion, lins[i]), (estacion, lins[i+1]), weight=1, tipo="transbordo")
+                    self.G.add_edge((estacion, lins[i]), (estacion, lins[i+1]), weight=self.pesos((estacion, lins[i]), (estacion, lins[i+1])), tipo="transbordo")
         
     
     def crearGrafoRuta(path):
@@ -57,10 +57,98 @@ class Buscador:
         return grafo
 
     def heuristica(self,a,b):
-            print(a) 
-            print(b)
-            heuristica = geodesic(coordenadas[a], coordenadas[b]).km
-            return heuristica
+        heuristica = geodesic(coordenadas[a], coordenadas[b]).km
+        print(a,"-",b,": ",heuristica)
+        return heuristica
+
+    def pesos(self,a,b):
+        peso = 0
+        if (a == ("TALLERES", "L1") and b == ("SAN BERNABÉ", "L1")) or (b == ("TALLERES", "L1") and a == ("SAN BERNABÉ", "L1")) :
+            peso = 2
+        elif (a == ("SAN BERNABÉ", "L1") and b == ("UNIDAD MODELO", "L1")) or (b == ("SAN BERNABÉ", "L1") and a == ("UNIDAD MODELO", "L1")):
+            peso = 1
+        elif (a == ("UNIDAD MODELO", "L1") and b == ("AZTLÁN", "L1")) or (b == ("UNIDAD MODELO", "L1") and a == ("AZTLÁN", "L1")):
+            peso = 2
+        elif (a == ("AZTLÁN", "L1") and b == ("PENITENCIARÍA", "L1")) or (b == ("AZTLÁN", "L1") and a == ("PENITENCIARÍA", "L1")):
+            peso = 2
+        elif (a == ("PENITENCIARÍA", "L1") and b == ("ALFONSO REYES", "L1")) or (b == ("PENITENCIARÍA", "L1") and a == ("ALFONSO REYES", "L1")):
+            peso = 2
+        elif (a == ("ALFONSO REYES", "L1") and b == ("MITRAS", "L1")) or (b == ("ALFONSO REYES", "L1") and a == ("MITRAS", "L1")):
+            peso = 2
+        elif (a == ("MITRAS", "L1") and b == ("SIMÓN BOLÍVAR", "L1")) or (b == ("MITRAS", "L1") and a == ("SIMÓN BOLÍVAR", "L1")):
+            peso = 1
+        elif (a == ("SIMÓN BOLÍVAR", "L1") and b == ("HOSPITAL", "L1")) or (b == ("SIMÓN BOLÍVAR", "L1") and a == ("HOSPITAL", "L1")):
+            peso = 1  
+        elif (a == ("HOSPITAL", "L1") and b == ("EDISON", "L1")) or (b == ("HOSPITAL", "L1") and a == ("EDISON", "L1")):
+            peso = 2  
+        elif (a == ("EDISON", "L1") and b == ("CENTRAL", "L1")) or (b == ("EDISON", "L1") and a == ("CENTRAL", "L1")):
+            peso = 2
+        elif (a == ("CENTRAL", "L1") and b == ("CUAUHTÉMOC", "L1")) or (b == ("CENTRAL", "L1") and a == ("CUAUHTÉMOC", "L1")):
+            peso = 2
+        elif (a == ("CUAUHTÉMOC", "L1") and b == ("CUAUHTÉMOC", "L2")) or (b == ("CUAUHTÉMOC", "L1") and a == ("CUAUHTÉMOC", "L2")):
+            peso = 2 #TRANSBORDO
+        elif (a == ("CUAUHTÉMOC", "L1") and b == ("DEL GOLFO", "L1")) or (b == ("CUAUHTÉMOC", "L1") and a == ("DEL GOLFO", "L1")):
+            peso = 2 
+        elif (a == ("DEL GOLFO", "L1") and b == ("FÉLIX U.GÓMEZ", "L1")) or (b == ("DEL GOLFO", "L1") and a == ("FÉLIX U.GÓMEZ", "L1")):
+            peso = 1
+        elif (a == ("FÉLIX U.GÓMEZ", "L1") and b == ("FÉLIX U.GÓMEZ", "L3")) or (b == ("FÉLIX U.GÓMEZ", "L1") and a == ("FÉLIX U.GÓMEZ", "L3")):
+            peso = 2 #TRANSBORDO 
+        elif a == ("FÉLIX U.GÓMEZ", "L1") and b == ("PARQUE FUNDIDORA", "L1") or (b == ("FÉLIX U.GÓMEZ", "L1") and a == ("PARQUE FUNDIDORA", "L1")):
+            peso =  1  
+        elif (a == ("PARQUE FUNDIDORA", "L1") and b == ("Y GRIEGA", "L1")) or (b == ("PARQUE FUNDIDORA", "L1") and a == ("Y GRIEGA", "L1")):
+            peso =  2   
+        elif (a == ("Y GRIEGA", "L1") and b == ("ELOY CAVAZOS", "L1")) or (b == ("Y GRIEGA", "L1") and a == ("ELOY CAVAZOS", "L1")):
+            peso =  3
+        elif (a == ("ELOY CAVAZOS", "L1") and b == ("LERDO DE TEJEDA", "L1")) or (b == ("ELOY CAVAZOS", "L1") and a == ("LERDO DE TEJEDA", "L1")):
+            peso =  2 
+        elif (a == ("LERDO DE TEJEDA", "L1") and b == ("EXPOSICIÓN", "L1")) or (b == ("LERDO DE TEJEDA", "L1") and a == ("EXPOSICIÓN", "L1")):
+            peso =  2
+
+        elif (a == ("CUAUHTÉMOC", "L2") and b == ("GRAL. ANAYA", "L2")) or (b == ("CUAUHTÉMOC", "L2") and a == ("GRAL. ANAYA", "L2")):
+            peso =  2
+        elif (a == ("GRAL. ANAYA", "L2") and b == ("REGINA", "L2")) or (b == ("GRAL. ANAYA", "L2") and a == ("REGINA", "L2")):
+            peso =  2
+        elif (a == ("REGINA", "L2") and b == ("NIÑOS HÉROES", "L2")) or (b == ("REGINA", "L2") and a == ("NIÑOS HÉROES", "L2")):
+            peso =  2
+        elif (a == ("NIÑOS HÉROES", "L2") and b == ("UNIVERSIDAD", "L2")) or (b == ("NIÑOS HÉROES", "L2") and a == ("UNIVERSIDAD", "L2")):
+            peso =  2
+        elif (a == ("UNIVERSIDAD", "L2") and b == ("ANÁHUAC", "L2")) or (b == ("UNIVERSIDAD", "L2") and a == ("ANÁHUAC", "L2")):
+            peso =  3
+        elif (a == ("ANÁHUAC", "L2") and b == ("SAN NICOLÁS", "L2")) or (b == ("ANÁHUAC", "L2") and a == ("SAN NICOLÁS", "L2")):
+            peso =  3
+        elif (a == ("SAN NICOLÁS", "L2") and b == ("SANTIAGO TAPIA", "L2")) or (b == ("SAN NICOLÁS", "L2") and a == ("SANTIAGO TAPIA", "L2")):
+            peso =  1
+        elif (a == ("SANTIAGO TAPIA", "L2") and b == ("SENDERO", "L2")) or (b == ("SANTIAGO TAPIA", "L2") and a == ("SENDERO", "L2")):
+            peso =  2
+        elif (a == ("CUAUHTÉMOC", "L2") and b == ("ALAMEDA", "L2")) or (b== ("CUAUHTÉMOC", "L2") and a == ("ALAMEDA", "L2")):
+            peso =  2
+        elif (a == ("ALAMEDA", "L2") and b == ("FUNDADORES", "L2")) or (b == ("ALAMEDA", "L2") and a == ("FUNDADORES", "L2")):
+            peso =  1
+        elif (a == ("FUNDADORES", "L2") and b == ("PADRE MIER", "L2")) or ( b == ("FUNDADORES", "L2") and a == ("PADRE MIER", "L2")):
+            peso =  1
+        elif (a == ("PADRE MIER", "L2") and b == ("GRAL. I. ZARAGOZA", "L2")) or ( b == ("PADRE MIER", "L2") and a == ("GRAL. I. ZARAGOZA", "L2")):
+            peso =  1
+        elif (a == ("GRAL. I. ZARAGOZA", "L2") and b == ("GRAL. I. ZARAGOZA", "L3")) or (b == ("GRAL. I. ZARAGOZA", "L2") and a == ("GRAL. I. ZARAGOZA", "L3")):
+            peso =  2 #tTRANSBORDO
+        
+        elif (a == ("GRAL. I. ZARAGOZA", "L3") and b == ("SANTA LUCÍA", "L3")) or ( b == ("GRAL. I. ZARAGOZA", "L3") and a == ("SANTA LUCÍA", "L3")):
+            peso =  3
+        elif (a == ("SANTA LUCÍA", "L3") and b == ("COL. OBRERA", "L3")) or ( b == ("SANTA LUCÍA", "L3") and a == ("COL. OBRERA", "L3")):
+            peso =  2
+        elif (a == ("COL. OBRERA", "L3") and b == ("FÉLIX U.GÓMEZ", "L3")) or ( b == ("COL. OBRERA", "L3") and a == ("FÉLIX U.GÓMEZ", "L3")):
+            peso =  2
+        elif (a == ("FÉLIX U.GÓMEZ", "L3") and b == ("METALÚRGICOS", "L3")) or ( b == ("FÉLIX U.GÓMEZ", "L3") and a == ("METALÚRGICOS", "L3")):
+            peso =  1
+        elif (a == ("METALÚRGICOS", "L3") and b == ("COL. MODERNA", "L3")) or ( b == ("METALÚRGICOS", "L3") and a == ("COL. MODERNA", "L3")):
+            peso =  2
+        elif (a == ("COL. MODERNA", "L3") and b == ("RUIZ CORTINES", "L3")) or ( b == ("COL. MODERNA", "L3") and a == ("RUIZ CORTINES", "L3")):
+            peso =  1
+        elif (a == ("RUIZ CORTINES", "L3") and b == ("LOS ÁNGELES", "L3")) or ( b == ("RUIZ CORTINES", "L3") and a == ("LOS ÁNGELES", "L3")):
+            peso =  2
+        elif (a == ("LOS ÁNGELES", "L3") and b == ("HOSPITAL METROPOLITANO", "L3")) or (b == ("LOS ÁNGELES", "L3") and a == ("HOSPITAL METROPOLITANO", "L3")):
+            peso =  3
+        return peso
+    
 
 lineas = [
     ["TALLERES",
@@ -128,7 +216,7 @@ coordenadas = {
     ("LERDO DE TEJEDA", "L1"): (25.6798220, -100.2522694),
     ("EXPOSICIÓN", "L1"): (25.6795146, -100.2456221),
     ("SENDERO", "L2"): (25.7686315, -100.2929092),
-    ("SANTIAGO TAPIA", "L2"): (25.7594150, 100.2956622),
+    ("SANTIAGO TAPIA", "L2"): (25.7594150, -100.2956622),
     ("SAN NICOLÁS", "L2"): (25.7527210, -100.2980521),
     ("ANÁHUAC", "L2"): (25.7398937, -100.3026636),
     ("UNIVERSIDAD", "L2"): (25.7245117, -100.3081953),
@@ -137,7 +225,7 @@ coordenadas = {
     ("GRAL. ANAYA", "L2"): (25.6968954, -100.3169892),
     ("CUAUHTÉMOC", "L2"): (25.6861521, -100.3169342),
     ("ALAMEDA", "L2"): (25.6770739, -100.3183371),
-    ("FUNDADORES", "L2"): (100.3183371, 100.3188206),
+    ("FUNDADORES", "L2"): (25.6722980, -100.3188206),
     ("PADRE MEIR", "L2"): (25.6686110, -100.3154609),
     ("GRAL. I. ZARAGOZA", "L2"): (25.6678001, -100.3102761),
     ("HOSPITAL METROPOLITANO", "L3"): (25.7139782, -100.2733317),

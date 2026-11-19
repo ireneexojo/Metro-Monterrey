@@ -1,6 +1,7 @@
 import networkx as nx
 import matplotlib.pyplot as plt
 import requests
+from geopy.distance import geodesic
 class Buscador:
 
     def __init__(self):
@@ -56,7 +57,7 @@ class Buscador:
         return grafo
 
     def heuristica(self,a,b):
-            print(a)
+            print(a) 
             print(b)
             heuristica = geodesic(coordenadas[a], coordenadas[b]).km
             return heuristica

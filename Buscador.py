@@ -20,6 +20,8 @@ class Buscador:
             self.G.add_edge(nodoIni, (origen, linea), weight=0, tipo="linea")
         for linea in self.estaciones[destino]:
             self.G.add_edge(nodoFin, (destino, linea), weight=0, tipo="linea")
+        coordenadas[("Fin", "L0")] = coordenadas[(destino, self.estaciones[destino][0])]
+        coordenadas[("Inicio", "L0")] = coordenadas[(origen, self.estaciones[origen][0])]
 
 
         path = nx.astar_path(self.G, nodoIni, nodoFin)
@@ -40,8 +42,6 @@ class Buscador:
                 for i in range(len(lins)-1):
                     self.G.add_edge((estacion, lins[i]), (estacion, lins[i+1]), weight=1, tipo="transbordo")
         
-
-
     
     def crearGrafoRuta(path):
         grafo = nx.Graph()
@@ -54,6 +54,12 @@ class Buscador:
                 grafo.add_node(path[i + 1])
             grafo.add_edge(path[i], path[i + 1])
         return grafo
+
+    def heuristica(self,a,b):
+            print(a)
+            print(b)
+            heuristica = geodesic(coordenadas[a], coordenadas[b]).km
+            return heuristica
 
 lineas = [
     ["TALLERES",
@@ -99,6 +105,50 @@ lineas = [
         "SANTA LUCÍA",
         "GRAL. I. ZARAGOZA"]
 ]
+
+coordenadas = { 
+    ("TALLERES", "L1"): (25.7590750,-100.3683080),
+    ("SAN BERNABÉ", "L1"): (25.7484363,-100.3616805),
+    ("UNIDAD MODELO", "L1"): (25.7420612, -100.3550992),
+    ("AZTLÁN", "L1"): (25.7321269, -100.3472672),
+    ("PENITENCIARÍA", "L1"): (25.7233548, -100.3425337),
+    ("ALFONSO REYES", "L1"): (25.7156119, -100.3424862),
+    ("MITRAS", "L1"): (25.7060613, -100.3424390),
+    ("SIMÓN BOLÍVAR", "L1"): (25.6988374, -100.3431910),
+    ("HOSPITAL", "L1"): (25.6920362, -100.3440867),
+    ("EDISON", "L1"): (25.6869340, -100.3336766),
+    ("CENTRAL", "L1"): (25.6870115, -100.3243486),
+    ("CUAUHTÉMOC", "L1"): (25.6861521, -100.3169342),
+    ("DEL GOLFO", "L1"): (25.6850937, -100.3067168),
+    ("FÉLIX U.GÓMEZ", "L1"): (25.6840311, -100.2968987),
+    ("PARQUE FUNDIDORA", "L1"): (25.6837518, -100.2882268),
+    ("Y GRIEGA", "L1"): (25.6832811, -100.2794752),
+    ("ELOY CAVAZOS", "L1"): (25.6801147, -100.2642872),
+    ("LERDO DE TEJEDA", "L1"): (25.6798220, -100.2522694),
+    ("EXPOSICIÓN", "L1"): (25.6795146, -100.2456221),
+    ("SENDERO", "L2"): (25.7686315, -100.2929092),
+    ("SANTIAGO TAPIA", "L2"): (25.7594150, 100.2956622),
+    ("SAN NICOLÁS", "L2"): (25.7527210, -100.2980521),
+    ("ANÁHUAC", "L2"): (25.7398937, -100.3026636),
+    ("UNIVERSIDAD", "L2"): (25.7245117, -100.3081953),
+    ("NIÑOS HÉROES", "L2"): (25.7171188, -100.3108307),
+    ("REGINA", "L2"): (25.7079129, -100.3136150),
+    ("GRAL. ANAYA", "L2"): (25.6968954, -100.3169892),
+    ("CUAUHTÉMOC", "L2"): (25.6861521, -100.3169342),
+    ("ALAMEDA", "L2"): (25.6770739, -100.3183371),
+    ("FUNDADORES", "L2"): (100.3183371, 100.3188206),
+    ("PADRE MEIR", "L2"): (25.6686110, -100.3154609),
+    ("GRAL. I. ZARAGOZA", "L2"): (25.6678001, -100.3102761),
+    ("HOSPITAL METROPOLITANO", "L3"): (25.7139782, -100.2733317),
+    ("LOS ÁNGELES", "L3"): (25.7071934, -100.2831688),
+    ("RUIZ CORTINES", "L3"): (25.7032233, -100.2887641),
+    ("COL. MODERNA", "L3"): (25.7001457, -100.2931494),
+    ("METALÚRGICOS", "L3"): (25.6899979, -100.2960497),
+    ("FÉLIX U.GÓMEZ", "L3"): (25.6840311, -100.2968987),
+    ("COL. OBRERA", "L3"): (25.6783794, -100.2976537),
+    ("SANTA LUCÍA", "L3"): (25.6706181, -100.2987536),
+    ("GRAL. I. ZARAGOZA", "L3"): (25.6678001, -100.3102761)
+}
 
 buscador = Buscador()
 buscador.crearGrafo(lineas)

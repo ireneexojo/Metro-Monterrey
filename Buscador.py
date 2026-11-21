@@ -54,21 +54,69 @@ class Buscador:
             (("LOS ÁNGELES", "L3"), ("HOSPITAL METROPOLITANO", "L3")): 2,
         }
         self.frecuencias = {
-            ("L1", "5:00", "10:00"): 10,
-            ("L1", "10:00", "14:30"): 15,
-            ("L1", "14:30", "22:30"): 10,
-            ("L1", "22:30", "23:45"): 15,
-            ("L1", "23:45", "23:55"): 10,
+            # ("L1", "5:00", "10:00"): 10,
+            # ("L1", "10:00", "14:30"): 15,
+            # ("L1", "14:30", "22:30"): 10,
+            # ("L1", "22:30", "23:45"): 15,
+            # ("L1", "23:45", "23:55"): 10,
 
-            ("L2", "5:00", "10:00"): 10,
-            ("L2", "10:00", "14:30"): 15,
-            ("L2", "14:30", "22:30"): 10,
-            ("L2", "22:30", "23:45"): 15,
-            ("L2", "23:45", "23:55"): 10,
+            # ("L2", "5:00", "10:00"): 10,
+            # ("L2", "10:00", "14:30"): 15,
+            # ("L2", "14:30", "22:30"): 10,
+            # ("L2", "22:30", "23:45"): 15,
+            # ("L2", "23:45", "23:55"): 10,
 
-            ("L3", "5:00", "23:45"): 15,
-            ("L3", "23:45", "23:55"): 10,
+            # ("L3", "5:00", "23:45"): 15,
+            # ("L3", "23:45", "23:55"): 10,
+
+            ("laborable", "L1", "5:00", "6:30"): 10,
+            ("laborable", "L1", "6:30", "9:30"): 4.2,
+            ("laborable", "L1", "9:30", "17:00"): 10,
+            ("laborable", "L1", "17:00", "20:00"): 4.2,
+            ("laborable", "L1", "20:00", "22:30"): 10,
+            ("laborable", "L1", "22:30", "24:30"): 15,
+
+            ("laborable", "L2", "5:00", "6:30"): 10,
+            ("laborable", "L2", "6:30", "9:30"): 4,
+            ("laborable", "L2", "9:30", "17:00"): 10,
+            ("laborable", "L2", "17:00", "20:00"): 4,
+            ("laborable", "L2", "20:00", "22:30"): 10,
+            ("laborable", "L2", "22:30", "24:30"): 15,
+
+            ("laborable", "L3", "5:00", "6:30"): 10,
+            ("laborable", "L3", "6:30", "9:30"): 4,
+            ("laborable", "L3", "9:30", "17:00"): 10,
+            ("laborable", "L3", "17:00", "20:00"): 4,
+            ("laborable", "L3", "20:00", "22:30"): 10,
+            ("laborable", "L3", "22:30", "24:30"): 15,
+
+
+            ("sabado", "L1", "5:00", "9:00"): 10,
+            ("sabado", "L1", "9:00", "22:00"): 12,
+            ("sabado", "L1", "22:00", "24:30"): 15,
+
+            ("sabado", "L2", "5:00", "9:00"): 10,
+            ("sabado", "L2", "9:00", "22:00"): 12,
+            ("sabado", "L2", "22:00", "24:30"): 15,
+
+            ("sabado", "L3", "5:00", "9:00"): 10,
+            ("sabado", "L3", "9:00", "22:00"): 12,
+            ("sabado", "L3", "22:00", "24:30"): 15,
+
+
+            ("domingo", "L1", "5:00", "9:00"): 12,
+            ("domingo", "L1", "9:00", "22:00"): 15,
+            ("domingo", "L1", "22:00", "24:30"): 15,
+
+            ("domingo", "L2", "5:00", "9:00"): 12,
+            ("domingo", "L2", "9:00", "22:00"): 15,
+            ("domingo", "L2", "22:00", "24:30"): 15,
+
+            ("domingo", "L3", "5:00", "9:00"): 12,
+            ("domingo", "L3", "9:00", "22:00"): 15,
+            ("domingo", "L3", "22:00", "24:30"): 15,
         }
+        self.festivos = {(1,1), (2,2), (16, 3), (1, 4), (16, 9), (16, 11), (25, 11), (2, 4), (3, 4), (2, 11), (12, 12), (24, 12)}
         pass
 
     def path(self, origen, destino):
@@ -90,7 +138,7 @@ class Buscador:
         path = nx.astar_path(self.G, nodoIni, nodoFin, heuristic=self.heuristica, weight="weight")
         return path
 
-    def crearGrafo(self, lineas, origen, hora):
+    def crearGrafo(self, lineas, origen, hoy):
         for lin, linea in enumerate(lineas, start=1):
             for estacion in linea:
                 if estacion not in self.estaciones:
@@ -100,13 +148,13 @@ class Buscador:
             for i in range (len(linea)-1):
                 peso = 0
                 if linea[i] == origen:
-                    peso = self.getIntervalo(origen, "L" + str(lin), hora)/2
+                    peso = self.getIntervalo(origen, "L" + str(lin), hoy)/2
                 self.G.add_edge((linea[i], "L" + str(lin)), (linea[i + 1], "L" + str(lin)), weight=peso+self.pesos((linea[i], "L" + str(lin)),(linea[i + 1], "L" + str(lin))), tipo="linea")
 
         for estacion, lins in self.estaciones.items():
             if(len(lins) > 1):
                 for i in range(len(lins)-1):
-                    peso = self.getIntervalo(estacion, lins[i+1], hora)/2
+                    peso = self.getIntervalo(estacion, lins[i+1], hoy)/2
                     self.G.add_edge((estacion, lins[i]), (estacion, lins[i+1]), weight=peso+self.pesos((estacion, lins[i]), (estacion, lins[i+1])), tipo="transbordo")
         
     
@@ -142,12 +190,14 @@ class Buscador:
             peso += self.G[nodo1][nodo2]['weight']
         return peso
 
-    def getIntervalo(self, inicio, linea, hora):
+    def getIntervalo(self, inicio, linea, hoy):
+        hora = hoy.time()
         if inicio not in self.estaciones:
             return 0
         minutos = hora.hour * 60 + hora.minute
-        for (lin, ini, fin), frecuencia in self.frecuencias.items():
-            if lin == linea:
+        for (dia, lin, ini, fin), frecuencia in self.frecuencias.items():
+            tipoDia = self.getTipoDia(hoy)
+            if lin == linea and tipoDia == dia:
                 hora_ini = datetime.strptime(ini, "%H:%M")
                 hora_fin = datetime.strptime(fin, "%H:%M")
                 min_ini = hora_ini.hour * 60 + hora_ini.minute
@@ -159,6 +209,14 @@ class Buscador:
                     return frecuencia
         return 0
 
+    def getTipoDia(self, hoy):
+        dia = hoy.weekday()
+        mes = hoy.month
+        if((dia, mes) in self.festivos or dia == 6):
+            return "domingo"
+        if(0 <= dia < 5):
+            return "laborable"
+        return "sabado"
 
 lineas = [
     ["TALLERES",
@@ -257,9 +315,12 @@ buscador = Buscador()
 
 origen = input("Ingrese el nodo de origen: ").upper()
 destino = input("Ingrese el nodo de destino: ").upper()
-hora = datetime.now(ZoneInfo("America/Monterrey")).time()
+hoy = datetime.now(ZoneInfo("America/Monterrey"))
+hora = hoy.time()
+dia = hoy.date().weekday()
 print(hora.strftime("%H:%M:%S"))
-buscador.crearGrafo(lineas, origen, hora)
+
+buscador.crearGrafo(lineas, origen, hoy)
 
 try:
     path = buscador.path(origen, destino)

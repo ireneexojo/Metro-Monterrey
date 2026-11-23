@@ -1,39 +1,220 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Metro Monterrey</title>
+
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-    <link reference="stylesheet" href="style.css"></style>
-    <script src="script.js"></script>
-    <h1>Metro Monterrey</h1>
-    <div class="place-container">
-        <div class="origin-container">
-            <input type="text" id="originInput" placeholder="Origen">
-        </div>
-        <div class="destination-container">
-            <input type="text" id="destinationInput" placeholder="Destino">
-        </div>
-        <div id="resultContainer"></div>
-    </div>
-    <div class="options-container">
-        <div class="disabled-option">
-            <input type="checkbox" id ="disabledInput" value="minusvalido"> <!-- value: valor que envio al servidor si la casilla está activa -->
-            <label for="disabledInput">Minusválido</label>
-        </div>
-        <div class="rain-option">
-            <input type="checkbox" id="rainInput" value="lluvia">
-            <label for="rainInput">Lluvia</label>
-        </div>
 
-    </div>
 
-    <div class="map-container">
-        <img src="grafo.png" alt="Mapa del Metro de Monterrey" id="metroMap">
-    </div>
+    <header class="cabecera">
+        <div class="cabecera-cont">
+            <h1>Metro Monterrey</h1>
+        </div>
+    </header>
+
+
     
+    <main class="pagprincipal-cont">
+
+       
+        <!-- busq-cont -->
+
+
+
+        <section class="mapayres-cont">
+
+            <div class="map-cont">
+                <h2>Mapa:</h2>
+                
+                <div id="mapaInteract">
+
+                    <svg viewBox="0 0 1200 900"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <g transform="translate(0, 50)">
+                        <polyline
+                            points="80,75 130,130 180,185 230,240 300,317 300,377 300,540
+                            390,545 460,550 540,560 620,580 700,600 780,620 860,630 940,635 1020,640 1100,640"
+                            class="line linea1"/>
+
+                        <polyline
+                            points="660,10 650,70 620,130 600,220 590,280 570,360 560,420
+                            550,480 530,630 520,690 550,750 630,750"
+                            class="line linea2"/>
+
+                        <polyline 
+                            points="630,750 690,715 700,660 710,520 720,460 780,410 830,370 880,330"
+                            class="line linea3"/>
+
+                        <g class="puntos">
+
+                            <!-- l1 -->
+                            <circle cx="80" cy="75" r="9"/>
+                            <circle cx="130" cy="130" r="9"/>
+                            <circle cx="180" cy="185" r="9"/>
+                            <circle cx="230" cy="240" r="9"/>
+                            <!-- penitenciaria -->
+                            <circle cx="300" cy="320" r="9"/>
+                            <circle cx="300" cy="375" r="9"/>
+                            <circle cx="300" cy="430" r="9"/>
+                            <circle cx="300" cy="485" r="9"/>
+                            <circle cx="300" cy="540" r="9"/>
+                            <!-- edison -->
+                            <circle cx="380" cy="545" r="9"/>
+                            <circle cx="460" cy="550" r="9"/>
+                            <circle cx="540" cy="560" r="9"/>
+                            <circle cx="620" cy="580" r="9"/>
+                            <circle cx="700" cy="600" r="9"/>
+                            <circle cx="780" cy="620" r="9"/>
+                            <circle cx="860" cy="630" r="9"/>
+                            <circle cx="940" cy="635" r="9"/>
+                            <circle cx="1020" cy="640" r="9"/>
+                            <circle cx="1100" cy="640" r="9"/>
+
+
+                            <!-- l2 -->
+                            <circle cx="660" cy="10" r="9"/>
+                            <circle cx="650" cy="70" r="9"/>
+                            <circle cx="620" cy="130" r="9"/>
+                            <circle cx="600" cy="220" r="9"/>
+                            <circle cx="590" cy="280" r="9"/>
+                            <circle cx="570" cy="360" r="9"/>
+                            <circle cx="560" cy="420" r="9"/>
+                            <!-- gral anaya -->
+                            <circle cx="550" cy="480" r="9"/>
+                            <circle cx="530" cy="630" r="9"/>
+                            <circle cx="520" cy="690" r="9"/>
+                            <circle cx="550" cy="750" r="9"/>
+                            <circle cx="630" cy="750" r="9"/>
+
+                            <circle cx="690" cy="715" r="9"/>
+                            <circle cx="700" cy="660" r="9"/>
+                            <circle cx="710" cy="520" r="9"/>
+                            <circle cx="720" cy="460" r="9"/>
+                            <circle cx="780" cy="410" r="9"/>
+                            <circle cx="830" cy="370" r="9"/>
+                            <circle cx="880" cy="330" r="9"/>
+                            
+                        </g>
+
+
+                        <g class="estaciones">
+
+                            <text x="140" y="75">TALLERES</text>
+                            <text x="200" y="130">SAN BERNABÉ</text>
+                            <text x="260" y="185">UNIDAD MODELO</text>
+                            <text x="280" y="240">AZTLÁN</text>
+                            <text x="220" y="325">PENITENCIARIA</text>
+                            <text x="220" y="380">ALFONSO REYES</text>
+                            <text x="250" y="435">MITRAS</text>
+                            <text x="220" y="490">SIMÓN BOLÍVAR</text>
+                            <text x="240" y="545">HOSPITAL</text>
+                            <text x="380" y="520">EDISON</text>
+                            <text x="460" y="525">CENTRAL</text>
+                            <text x="540" y="540">CUAUHTÉMOC</text>
+                            <text x="620" y="550">
+                                <tspan x="620" dy="0">DEL</tspan>
+                                <tspan x="620" dy="12">GOLFO</tspan>
+                            </text>
+                            <text x="700" y="570">
+                                <tspan x="700" dy="0">FELIX</tspan>
+                                <tspan x="700" dy="12">U. GÓMEZ</tspan>
+                            </text>
+                            <text x="780" y="590">
+                                <tspan x="780" dy="0">PARQUE</tspan>
+                                <tspan x="780" dy="12">FUNDIDORA</tspan>
+                            </text>
+                            <text x="860" y="600">
+                                <tspan x="860" dy="0">Y</tspan>
+                                <tspan x="860" dy="12">GRIEGA</tspan>
+                            </text>
+                            <text x="940" y="605">
+                                <tspan x="940" dy="0">ELOY</tspan>
+                                <tspan x="940" dy="12">CAVAZOS</tspan>
+                            </text>
+                            <text x="1020" y="610">
+                                <tspan x="1020" dy="0">LERDO DE</tspan>
+                                <tspan x="1020" dy="12">TEJADA</tspan>
+                            </text>
+                            <text x="1100" y="620">EXPOSICIÓN</text>
+
+                            <text x="430" y="225">ALAMEDA</text>
+                            <text x="430" y="345">FÉLIX U. GÓMEZ</text>
+                            <text x="550" y="315">COL. OBRERA</text>
+                            <text x="700" y="315">GRAL. ZARAGOZA</text>
+
+                            <text x="600" y="15">SENDERO</text>
+                            <text x="570" y="75">SANTIAGO TAPIA</text>
+                            <text x="550" y="135">SAN NICOLÁS</text>
+                            <text x="540" y="225">ANÁHUAC</text>
+                            <text x="520" y="285">UNIVERSIDAD</text>
+                            <text x="495" y="365">NIÑOS HÉROES</text>
+                            <text x="510" y="425">REGINA</text>
+                            <text x="480" y="485">GRAL. ANAYA</text>
+
+                        </g>
+            
+                        </g>
+                    </svg>
+
+                </div>
+            </div>
+
+            <div class="panelDcha">
+                <section class="busq-cont">
+
+                    <div class="origen-cont">
+                        <label for="origen">Origen</label>
+                        <input type="text" id="origen">
+                    </div>
+
+                    <div class="destino-cont">
+                        <label for="destino">Destino</label>
+                        <input type="text" id="destino">
+                    </div>
+
+                    <div class="extras-cont">
+
+                        <div>
+                            <input type="checkbox" id="accesibilidad">
+                            <label for="accesibilidad">Accesibilidad</label>
+                        </div>
+
+                        <div>
+                            <input type="checkbox" id="tiempo">
+                            <label for="tiempo">Tiempo</label>
+                        </div>
+
+                    </div>
+
+                    <button type="button" id="buscar-ruta">
+                        Buscar ruta
+                    </button>
+
+                </section>
+
+            <section class="res-cont">
+                <h2>Resultados:</h2>
+                <div id="resultados">
+                    <p>Aquí aparecerá su ruta</p>
+                </div>
+            </section>
+            </div>
+            
+        </section>
+
+    </main>
+
+
+    <footer class="footer">
+    </footer>
 
 </body>
 </html>

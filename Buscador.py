@@ -1,32 +1,222 @@
 import networkx as nx
 import matplotlib.pyplot as plt
 import requests
+from geopy.distance import geodesic
+from datetime import datetime
+from zoneinfo import ZoneInfo
 class Buscador:
 
     def __init__(self):
         self.G = nx.Graph()
+        self.estaciones = {}
+        self.pesos_aristas = {
+            (("TALLERES", "L1"), ("SAN BERNABÉ", "L1")): 2,
+            (("SAN BERNABÉ", "L1"), ("UNIDAD MODELO", "L1")): 2,
+            (("UNIDAD MODELO", "L1"), ("AZTLÁN", "L1")): 2,
+            (("AZTLÁN", "L1"), ("PENITENCIARÍA", "L1")): 2,
+            (("PENITENCIARÍA", "L1"), ("ALFONSO REYES", "L1")): 2,
+            (("ALFONSO REYES", "L1"), ("MITRAS", "L1")): 2,
+            (("MITRAS", "L1"), ("SIMÓN BOLÍVAR", "L1")): 2,
+            (("SIMÓN BOLÍVAR", "L1"), ("HOSPITAL", "L1")): 2,
+            (("HOSPITAL", "L1"), ("EDISON", "L1")): 2,
+            (("EDISON", "L1"), ("CENTRAL", "L1")): 2,
+            (("CENTRAL", "L1"), ("CUAUHTÉMOC", "L1")): 2,
+            (("CUAUHTÉMOC", "L1"), ("CUAUHTÉMOC", "L2")): 2,
+            (("CUAUHTÉMOC", "L1"), ("DEL GOLFO", "L1")): 2,
+            (("DEL GOLFO", "L1"), ("FÉLIX U.GÓMEZ", "L1")): 2,
+            (("FÉLIX U.GÓMEZ", "L1"), ("FÉLIX U.GÓMEZ", "L3")): 2,
+            (("FÉLIX U.GÓMEZ", "L1"), ("PARQUE FUNDIDORA", "L1")): 2,
+            (("PARQUE FUNDIDORA", "L1"), ("Y GRIEGA", "L1")): 2,
+            (("Y GRIEGA", "L1"), ("ELOY CAVAZOS", "L1")): 2,
+            (("ELOY CAVAZOS", "L1"), ("LERDO DE TEJEDA", "L1")): 2,
+            (("LERDO DE TEJEDA", "L1"), ("EXPOSICIÓN", "L1")): 2,
+
+            (("SANTIAGO TAPIA", "L2"), ("SENDERO", "L2")): 1,
+            (("SAN NICOLÁS", "L2"), ("SANTIAGO TAPIA", "L2")): 2,
+            (("ANÁHUAC", "L2"), ("SAN NICOLÁS", "L2")): 2,
+            (("UNIVERSIDAD", "L2"), ("ANÁHUAC", "L2")): 3,
+            (("NIÑOS HÉROES", "L2"), ("UNIVERSIDAD", "L2")): 2,
+            (("REGINA", "L2"), ("NIÑOS HÉROES", "L2")): 2,
+            (("GRAL. ANAYA", "L2"), ("REGINA", "L2")): 1,
+            (("CUAUHTÉMOC", "L2"), ("GRAL. ANAYA", "L2")): 2,
+            (("CUAUHTÉMOC", "L2"), ("ALAMEDA", "L2")): 2,
+            (("ALAMEDA", "L2"), ("FUNDADORES", "L2")): 1,
+            (("FUNDADORES", "L2"), ("PADRE MIER", "L2")): 1,
+            (("PADRE MIER", "L2"), ("GRAL. I. ZARAGOZA", "L2")): 2,
+
+            (("GRAL. I. ZARAGOZA", "L3"), ("SANTA LUCÍA", "L3")): 2,
+            (("SANTA LUCÍA", "L3"), ("COL. OBRERA", "L3")): 1,
+            (("COL. OBRERA", "L3"), ("FÉLIX U.GÓMEZ", "L3")): 2,
+            (("FÉLIX U.GÓMEZ", "L3"), ("METALÚRGICOS", "L3")): 2,
+            (("METALÚRGICOS", "L3"), ("COL. MODERNA", "L3")): 2,
+            (("COL. MODERNA", "L3"), ("RUIZ CORTINES", "L3")): 1,
+            (("RUIZ CORTINES", "L3"), ("LOS ÁNGELES", "L3")): 2,
+            (("LOS ÁNGELES", "L3"), ("HOSPITAL METROPOLITANO", "L3")): 2,
+        }
+        self.frecuencias = {
+            # ("L1", "5:00", "10:00"): 10,
+            # ("L1", "10:00", "14:30"): 15,
+            # ("L1", "14:30", "22:30"): 10,
+            # ("L1", "22:30", "23:45"): 15,
+            # ("L1", "23:45", "23:55"): 10,
+
+            # ("L2", "5:00", "10:00"): 10,
+            # ("L2", "10:00", "14:30"): 15,
+            # ("L2", "14:30", "22:30"): 10,
+            # ("L2", "22:30", "23:45"): 15,
+            # ("L2", "23:45", "23:55"): 10,
+
+            # ("L3", "5:00", "23:45"): 15,
+            # ("L3", "23:45", "23:55"): 10,
+
+            ("laborable", "L1", "5:00", "6:30"): 10,
+            ("laborable", "L1", "6:30", "9:30"): 4.2,
+            ("laborable", "L1", "9:30", "17:00"): 10,
+            ("laborable", "L1", "17:00", "20:00"): 4.2,
+            ("laborable", "L1", "20:00", "22:30"): 10,
+            ("laborable", "L1", "22:30", "24:30"): 15,
+
+            ("laborable", "L2", "5:00", "6:30"): 10,
+            ("laborable", "L2", "6:30", "9:30"): 4,
+            ("laborable", "L2", "9:30", "17:00"): 10,
+            ("laborable", "L2", "17:00", "20:00"): 4,
+            ("laborable", "L2", "20:00", "22:30"): 10,
+            ("laborable", "L2", "22:30", "24:30"): 15,
+
+            ("laborable", "L3", "5:00", "6:30"): 10,
+            ("laborable", "L3", "6:30", "9:30"): 4,
+            ("laborable", "L3", "9:30", "17:00"): 10,
+            ("laborable", "L3", "17:00", "20:00"): 4,
+            ("laborable", "L3", "20:00", "22:30"): 10,
+            ("laborable", "L3", "22:30", "24:30"): 15,
+
+
+            ("sabado", "L1", "5:00", "9:00"): 10,
+            ("sabado", "L1", "9:00", "22:00"): 12,
+            ("sabado", "L1", "22:00", "24:30"): 15,
+
+            ("sabado", "L2", "5:00", "9:00"): 10,
+            ("sabado", "L2", "9:00", "22:00"): 12,
+            ("sabado", "L2", "22:00", "24:30"): 15,
+
+            ("sabado", "L3", "5:00", "9:00"): 10,
+            ("sabado", "L3", "9:00", "22:00"): 12,
+            ("sabado", "L3", "22:00", "24:30"): 15,
+
+
+            ("domingo", "L1", "5:00", "9:00"): 12,
+            ("domingo", "L1", "9:00", "22:00"): 15,
+            ("domingo", "L1", "22:00", "24:30"): 15,
+
+            ("domingo", "L2", "5:00", "9:00"): 12,
+            ("domingo", "L2", "9:00", "22:00"): 15,
+            ("domingo", "L2", "22:00", "24:30"): 15,
+
+            ("domingo", "L3", "5:00", "9:00"): 12,
+            ("domingo", "L3", "9:00", "22:00"): 15,
+            ("domingo", "L3", "22:00", "24:30"): 15,
+        }
+        self.festivos = {(1,1), (2,2), (16, 3), (1, 4), (16, 9), (16, 11), (25, 11), (2, 4), (3, 4), (2, 11), (12, 12), (24, 12)}
         pass
 
-    def path(self, nodoA, nodoB):
-        pass
+    def path(self, origen, destino):
+        if origen not in self.estaciones or destino not in self.estaciones:
+            return None
+        nodoIni = ("Inicio", "L0")
+        nodoFin = ("Fin", "L0")
+        self.G.add_node(nodoIni)
+        self.G.add_node(nodoFin)
+        # Conecto org y dest al inicio y final con coste 0
+        for linea in self.estaciones[origen]:
+            self.G.add_edge(nodoIni, (origen, linea), weight=0, tipo="linea")
+        for linea in self.estaciones[destino]:
+            self.G.add_edge(nodoFin, (destino, linea), weight=0, tipo="linea")
+        coordenadas[("Fin", "L0")] = coordenadas[(destino, self.estaciones[destino][0])] #coordenadas de Fin = coordenadas destino
+        coordenadas[("Inicio", "L0")] = coordenadas[(origen, self.estaciones[origen][0])] ##coordenadas de Inicio = coordenadas origen
 
-    def crearGrafo(self, lineas):
-        for linea in lineas:                
-                for i in range(len(linea) - 1):
-                    if linea[i] not in self.G:
-                        self.G.add_node(linea[i])
-                    if linea[i + 1] not in self.G:
-                        self.G.add_node(linea[i + 1])
-                    self.G.add_edge(linea[i], linea[i + 1])
+
+        path = nx.astar_path(self.G, nodoIni, nodoFin, heuristic=self.heuristica, weight="weight")
+        return path
+
+    def crearGrafo(self, lineas, origen, hoy):
+        for lin, linea in enumerate(lineas, start=1):
+            for estacion in linea:
+                if estacion not in self.estaciones:
+                    self.estaciones[estacion] = []
+                self.estaciones[estacion].append("L" + str(lin))
+                self.G.add_node((estacion, "L" + str(lin)))
+            for i in range (len(linea)-1):
+                peso = 0
+                if linea[i] == origen:
+                    peso = self.getIntervalo(origen, "L" + str(lin), hoy)/2
+                self.G.add_edge((linea[i], "L" + str(lin)), (linea[i + 1], "L" + str(lin)), weight=peso+self.pesos((linea[i], "L" + str(lin)),(linea[i + 1], "L" + str(lin))), tipo="linea")
+
+        for estacion, lins in self.estaciones.items():
+            if(len(lins) > 1):
+                for i in range(len(lins)-1):
+                    peso = self.getIntervalo(estacion, lins[i+1], hoy)/2
+                    self.G.add_edge((estacion, lins[i]), (estacion, lins[i+1]), weight=peso+self.pesos((estacion, lins[i]), (estacion, lins[i+1])), tipo="transbordo")
+        
+    
     def crearGrafoRuta(path):
         grafo = nx.Graph()
         for i in range(len(path) - 1):
+            if path[i] == ("Inicio", "L0") or path[i+1] == ("Fin", "L0"):
+                continue
             if path[i] not in grafo:
                 grafo.add_node(path[i])
             if path[i + 1] not in grafo:
                 grafo.add_node(path[i + 1])
             grafo.add_edge(path[i], path[i + 1])
         return grafo
+
+    def heuristica(self,a,b):
+        heuristica = geodesic(coordenadas[a], coordenadas[b]).km
+        # print(a,"-",b,": ",heuristica) #para depurar
+        return heuristica
+
+    def pesos(self, a, b):
+        if (a, b) in self.pesos_aristas:
+            return self.pesos_aristas[(a,b)];
+        elif (b, a) in self.pesos_aristas:
+            return self.pesos_aristas[(b, a)]
+        return 0
+
+    def getPeso(self, path):
+        peso = 0
+        for i in range(len(path)-1):
+            nodo1 = path[i]
+            nodo2 = path[i+1]
+            peso += self.G[nodo1][nodo2]['weight']
+        return peso
+
+    def getIntervalo(self, inicio, linea, hoy):
+        hora = hoy.time()
+        if inicio not in self.estaciones:
+            return 0
+        minutos = hora.hour * 60 + hora.minute
+        for (dia, lin, ini, fin), frecuencia in self.frecuencias.items():
+            tipoDia = self.getTipoDia(hoy)
+            if lin == linea and tipoDia == dia:
+                hora_ini = datetime.strptime(ini, "%H:%M")
+                hora_fin = datetime.strptime(fin, "%H:%M")
+                min_ini = hora_ini.hour * 60 + hora_ini.minute
+                min_fin = hora_fin.hour * 60 + hora_fin.minute
+                if min_ini <= minutos < min_fin:
+                    # diferencia = minutos - min_ini
+                    # tiempoEspera = (frecuencia - diferencia % frecuencia) % frecuencia
+                    # return tiempoEspera
+                    return frecuencia
+        return 0
+
+    def getTipoDia(self, hoy):
+        dia = hoy.weekday()
+        mes = hoy.month
+        if((dia, mes) in self.festivos or dia == 6):
+            return "domingo"
+        if(0 <= dia < 5):
+            return "laborable"
+        return "sabado"
 
 lineas = [
     ["TALLERES",
@@ -59,7 +249,7 @@ lineas = [
         "CUAUHTÉMOC",
         "ALAMEDA",
         "FUNDADORES",
-        "PADRE MEIR",
+        "PADRE MIER",
         "GRAL. I. ZARAGOZA"
         ], 
     ["HOSPITAL METROPOLITANO",
@@ -73,33 +263,79 @@ lineas = [
         "GRAL. I. ZARAGOZA"]
 ]
 
-buscador = Buscador()
-buscador.crearGrafo(lineas)
-nx.draw(buscador.G, with_labels=True, font_weight='bold', node_color='lightblue', node_size=2000, font_size=10)
-plt.savefig("grafo.png")
-plt.show()
+coordenadas = { 
+    ("TALLERES", "L1"): (25.7590750,-100.3683080),
+    ("SAN BERNABÉ", "L1"): (25.7484363,-100.3616805),
+    ("UNIDAD MODELO", "L1"): (25.7420612, -100.3550992),
+    ("AZTLÁN", "L1"): (25.7321269, -100.3472672),
+    ("PENITENCIARÍA", "L1"): (25.7233548, -100.3425337),
+    ("ALFONSO REYES", "L1"): (25.7156119, -100.3424862),
+    ("MITRAS", "L1"): (25.7060613, -100.3424390),
+    ("SIMÓN BOLÍVAR", "L1"): (25.6988374, -100.3431910),
+    ("HOSPITAL", "L1"): (25.6920362, -100.3440867),
+    ("EDISON", "L1"): (25.6869340, -100.3336766),
+    ("CENTRAL", "L1"): (25.6870115, -100.3243486),
+    ("CUAUHTÉMOC", "L1"): (25.6861521, -100.3169342),
+    ("DEL GOLFO", "L1"): (25.6850937, -100.3067168),
+    ("FÉLIX U.GÓMEZ", "L1"): (25.6840311, -100.2968987),
+    ("PARQUE FUNDIDORA", "L1"): (25.6837518, -100.2882268),
+    ("Y GRIEGA", "L1"): (25.6832811, -100.2794752),
+    ("ELOY CAVAZOS", "L1"): (25.6801147, -100.2642872),
+    ("LERDO DE TEJEDA", "L1"): (25.6798220, -100.2522694),
+    ("EXPOSICIÓN", "L1"): (25.6795146, -100.2456221),
+    ("SENDERO", "L2"): (25.7686315, -100.2929092),
+    ("SANTIAGO TAPIA", "L2"): (25.7594150, -100.2956622),
+    ("SAN NICOLÁS", "L2"): (25.7527210, -100.2980521),
+    ("ANÁHUAC", "L2"): (25.7398937, -100.3026636),
+    ("UNIVERSIDAD", "L2"): (25.7245117, -100.3081953),
+    ("NIÑOS HÉROES", "L2"): (25.7171188, -100.3108307),
+    ("REGINA", "L2"): (25.7079129, -100.3136150),
+    ("GRAL. ANAYA", "L2"): (25.6968954, -100.3169892),
+    ("CUAUHTÉMOC", "L2"): (25.6861521, -100.3169342),
+    ("ALAMEDA", "L2"): (25.6770739, -100.3183371),
+    ("FUNDADORES", "L2"): (25.6722980, -100.3188206),
+    ("PADRE MIER", "L2"): (25.6686110, -100.3154609),
+    ("GRAL. I. ZARAGOZA", "L2"): (25.6678001, -100.3102761),
+    ("HOSPITAL METROPOLITANO", "L3"): (25.7139782, -100.2733317),
+    ("LOS ÁNGELES", "L3"): (25.7071934, -100.2831688),
+    ("RUIZ CORTINES", "L3"): (25.7032233, -100.2887641),
+    ("COL. MODERNA", "L3"): (25.7001457, -100.2931494),
+    ("METALÚRGICOS", "L3"): (25.6899979, -100.2960497),
+    ("FÉLIX U.GÓMEZ", "L3"): (25.6840311, -100.2968987),
+    ("COL. OBRERA", "L3"): (25.6783794, -100.2976537),
+    ("SANTA LUCÍA", "L3"): (25.6706181, -100.2987536),
+    ("GRAL. I. ZARAGOZA", "L3"): (25.6678001, -100.3102761)
+}
 
-origen = input("Ingrese el nodo de origen: ")
-destino = input("Ingrese el nodo de destino: ")
-org = False
-dest = False
-for linea in lineas:
-    for node in linea:
-        if node == origen:
-            org = True
-        if node == destino:
-            dest = True
-    if org and dest:
-        break
-if(org and dest):
-    try:
-        path = nx.astar_path(buscador.G, origen, destino)
-        print("El camino más corto entre", origen, "y", destino, "es:", path)
-        # grafo = Buscador.crearGrafoRuta(path)
-        # nx.draw(grafo, with_labels=True, font_weight='bold', node_color='lightblue', node_size=2000, font_size=10)
-        # plt.show()
-    except nx.NetworkXNoPath:
-        print("No hay camino entre", origen, "y", destino)
+buscador = Buscador()
+
+# nx.draw(buscador.G, with_labels=True, font_weight='bold', node_color='lightblue', node_size=2000, font_size=10)
+# plt.savefig("grafo.png")
+# plt.show()
+
+origen = input("Ingrese el nodo de origen: ").upper()
+destino = input("Ingrese el nodo de destino: ").upper()
+hoy = datetime.now(ZoneInfo("America/Monterrey"))
+hora = hoy.time()
+dia = hoy.date().weekday()
+print(hora.strftime("%H:%M:%S"))
+
+buscador.crearGrafo(lineas, origen, hoy)
+
+try:
+    path = buscador.path(origen, destino)
+except nx.NetworkXNoPath:
+    print("No hay camino entre", origen, "y", destino)
+
+if path != None:
+    path.remove(("Inicio", "L0"))
+    path.remove(("Fin", "L0"))
+    print("El camino más corto entre", origen, "y", destino, "es:", path)
+    peso = buscador.getPeso(path)
+    print(peso)
+    grafo = Buscador.crearGrafoRuta(path)
+    nx.draw(grafo, with_labels=True, font_weight='bold', node_color='lightblue', node_size=2000, font_size=10)
+    plt.show()
 else:
     print("Alguno de los nodos ingresados no existe en el grafo.")
 

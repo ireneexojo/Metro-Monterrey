@@ -59,6 +59,33 @@ body {
     width: 100%;
 }
 
+.fechayhora-cont {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
+.fechayhora-cont > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.fechayhora-cont label {
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.fechayhora-cont input {
+    padding: 9px 10px;
+    border: 1px solid #fce6e6;
+    border-radius: 8px;
+    font-size: 12px;
+    width: 100%;
+    font-family: Arial, sans-serif;
+}
+
 .extras-cont {
     display: flex;
     flex-direction: column;
@@ -69,6 +96,7 @@ body {
     font-family: Arial, sans-serif;
     font-size: 15px;
 }
+
 
 .busq-cont {
     z-index: 2;

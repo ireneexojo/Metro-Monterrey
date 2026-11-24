@@ -24,11 +24,6 @@
     
     <main class="pagprincipal-cont">
 
-       
-        <!-- busq-cont -->
-
-
-
         <section class="mapayres-cont">
 
             <div class="map-cont">
@@ -111,7 +106,7 @@
                             <text x="200" y="130">SAN BERNABÉ</text>
                             <text x="260" y="185">UNIDAD MODELO</text>
                             <text x="280" y="240">AZTLÁN</text>
-                            <text x="220" y="325">PENITENCIARIA</text>
+                            <text x="220" y="325">PENITENCIARÍA</text>
                             <text x="220" y="380">ALFONSO REYES</text>
                             <text x="250" y="435">MITRAS</text>
                             <text x="220" y="490">SIMÓN BOLÍVAR</text>
@@ -145,11 +140,6 @@
                             </text>
                             <text x="1100" y="620">EXPOSICIÓN</text>
 
-                            <text x="430" y="225">ALAMEDA</text>
-                            <text x="430" y="345">FÉLIX U. GÓMEZ</text>
-                            <text x="550" y="315">COL. OBRERA</text>
-                            <text x="700" y="315">GRAL. ZARAGOZA</text>
-
                             <text x="600" y="15">SENDERO</text>
                             <text x="570" y="75">SANTIAGO TAPIA</text>
                             <text x="550" y="135">SAN NICOLÁS</text>
@@ -158,6 +148,25 @@
                             <text x="495" y="365">NIÑOS HÉROES</text>
                             <text x="510" y="425">REGINA</text>
                             <text x="480" y="485">GRAL. ANAYA</text>
+                            <text x="480" y="635">ALAMEDA</text>
+                            <text x="450" y="695">FUNDADORES</text>
+                            <text x="550" y="780">
+                                <tspan x="550" dy="0">PADRE</tspan>
+                                <tspan x="550" dy="12">MIER</tspan>
+                            </text>
+                            <text x="640" y="780">
+                                <tspan x="640" dy="0">GRAL. I.</tspan>
+                                <tspan x="640" dy="12">ZARAGOZA</tspan>
+                            </text>
+
+                            <text x="750" y="720">SANTA LUCÍA</text>
+                            <text x="765" y="665">COL. OBRERA</text>
+                            <text x="780" y="525">METALÚRGICOS</text>
+                            <text x="790" y="470">COL. MODERNA</text>
+                            <text x="850" y="420">RUIZ CORTINES</text>
+                            <text x="900" y="375">LOS ÁNGELES</text>
+                            <text x="990" y="335">HOSPITAL METROPOLITANO</text>
+
 
                         </g>
             
@@ -181,16 +190,22 @@
                     </div>
 
                     <div class="extras-cont">
+                        <div class="fechayhora-cont">
+                            <div>
+                                <label for="fecha">Fecha</label>
+                                <input type="date" id="fecha">
+                            </div>
 
+                            <div>
+                                <label for="hora">Hora</label>
+                                <input type="time" id="hora">
+                            </div>
+                        </div>
                         <div>
                             <input type="checkbox" id="accesibilidad">
                             <label for="accesibilidad">Accesibilidad</label>
                         </div>
 
-                        <div>
-                            <input type="checkbox" id="tiempo">
-                            <label for="tiempo">Tiempo</label>
-                        </div>
 
                     </div>
 
@@ -216,5 +231,44 @@
     <footer class="footer">
     </footer>
 
+
+    <script>
+        document.getElementById("buscar-ruta").addEventListener("click", async () => {
+        const res = await fetch("/buscar", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                origen: document.getElementById("origen").value,
+                destino: document.getElementById("destino").value,
+                fecha: document.getElementById("fecha")?.value || "",
+                hora: document.getElementById("hora")?.value || "",
+                accesibilidad: document.getElementById("accesibilidad")?.checked || false,
+                tiempo: document.getElementById("tiempo")?.checked || false
+            })
+        });
+
+        const data = await res.json();
+        const box = document.getElementById("resultados");
+
+        if (data.error) {
+            box.innerHTML = `<p>${data.error}</p>`;
+            return;
+        }
+
+        let llegadatxt = "";
+        if (data.climaAdv) {
+            llegadatxt = `AVISO: Clima adverso -> ${data.minutos}`;
+        }
+        else {
+            llegadatxt = `${data.llegada} (${data.minutos} min)`;
+        }
+        box.innerHTML = `
+            <p><strong>Ruta:</strong> ${data.ruta.join(" → ")}</p>
+            <p><strong>Transbordos:</strong> ${data.transbordos.length ? data.transbordos.join(", ") : "Ninguno"}</p>
+            <p><strong>Salida:</strong> ${data.fecha} ${data.hora} · <strong>Llegada:</strong> ${llegadatxt}</p>
+            ${data.clima ? `<p><strong>Clima Monterrey:</strong> ${data.clima.temperature_2m}°C, lluvia ${data.clima.precipitation} mm</p>` : ""}
+        `;
+    });
+    </script>
 </body>
 </html>

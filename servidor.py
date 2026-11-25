@@ -1,128 +1,135 @@
-from datetime import datetime, timedelta
 import os
-from flask import Flask, jsonify, request, send_from_directory
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 import networkx as nx
 import requests
+# flask: propio servidor
+# jsonify converite datos de Python al formato JSON (web)
+# send_from_directory: envia fichero al navegador
+from flask import Flask, jsonify, request, send_from_directory
+from GestorRutas import GestorRutas
 
-app = Flask(__name__)
 CARPETA = os.path.dirname(os.path.abspath(__file__))
+app = Flask(__name__)
 
+# Para no ejecutar Buscador.py, lo leemos (sin ejecutar) y cortamos todo lo que hay desde "buscador = Buscador()".
+# nos quedamos solo con la clase Buscador, la lista lineas y las coordenadas.
+texto = open(os.path.join(CARPETA, "Buscador.py"), encoding="utf-8").read()
+texto = texto.split("buscador = Buscador()")[0]
+espacio = {}
+exec(texto, espacio) # ejecuta texto recordado
+Buscador = espacio["Buscador"]
+lineas = espacio["lineas"]
 
-class Buscador:
-    def __init__(self):
-        self.G = nx.Graph()
+# Aqui ya no creamos el buscador: su grafo depende del origen y de la hora,
+# asi que el gestor de rutas crea uno nuevo en cada peticion
+gestorRutas = GestorRutas(Buscador, lineas)
+#todo lo anterior se ejecuta una sola vez al arrancar el servidor
 
-    def crearGrafo(self, lineas):
-        for linea in lineas:
-            for i in range(len(linea) - 1):
-                self.G.add_edge(linea[i], linea[i + 1])
+# get: pide sin enviar nada
+# post: cliente envía datos  
 
-
-lineas = [
-    [
-        "TALLERES", "SAN BERNABÉ", "UNIDAD MODELO", "AZTLÁN", "PENITENCIARÍA",
-        "ALFONSO REYES", "MITRAS", "SIMÓN BOLÍVAR", "HOSPITAL", "EDISON",
-        "CENTRAL", "CUAUHTÉMOC", "DEL GOLFO", "FÉLIX U.GÓMEZ",
-        "PARQUE FUNDIDORA", "Y GRIEGA", "ELOY CAVAZOS", "LERDO DE TEJEDA",
-        "EXPOSICIÓN"
-    ],
-    [
-        "SENDERO", "SANTIAGO TAPIA", "SAN NICOLÁS", "ANÁHUAC", "UNIVERSIDAD",
-        "NIÑOS HÉROES", "REGINA", "GRAL. ANAYA", "CUAUHTÉMOC", "ALAMEDA",
-        "FUNDADORES", "PADRE MEIR", "GRAL. I. ZARAGOZA"
-    ],
-    [
-        "HOSPITAL METROPOLITANO", "LOS ÁNGELES", "RUIZ CORTINES",
-        "COL. MODERNA", "METALÚRGICOS", "FÉLIX U.GÓMEZ", "COL. OBRERA",
-        "SANTA LUCÍA", "GRAL. I. ZARAGOZA"
-    ]
-]
-
-buscador = Buscador()
-buscador.crearGrafo(lineas)
-
-
-@app.route("/")
+# pag principal
+@app.get("/")
 def inicio():
     return send_from_directory(CARPETA, "index.html")
 
+# se rellena con lo que pide el navegador: solo envía si está en la lista permitida de ficheros (por seguridad)
+@app.get("/<fichero>")
+def estaticos(fichero):
+    if fichero in ["style.css", "script.js", "grafo.png"]:
+        return send_from_directory(CARPETA, fichero)
+    return jsonify(error="Fichero no encontrado"), 404
 
-@app.route("/<path:archivo>")
-def archivos(archivo):
-    return send_from_directory(CARPETA, archivo)
+
+# estaciones para la web
+@app.get("/api/estaciones")
+def api_estaciones():
+    return jsonify(estaciones=gestorRutas.estaciones())
 
 
-@app.route("/buscar", methods=["POST"])
-def buscar():
-    data = request.get_json()
-    origen = data.get("origen", "").strip().upper()
-    destino = data.get("destino", "").strip().upper()
-    accesibilidad = data.get("accesibilidad", False)
-    tiempo = data.get("tiempo", False)
-    fechatxt = data.get("fecha") or datetime.now().strftime("%Y-%m-%d")
-    horatxt = data.get("hora") or datetime.now().strftime("%H:%M")
-
-    if origen not in buscador.G or destino not in buscador.G:
-        return jsonify({"error": "Estación no encontrada."}), 400
-
-    ruta = nx.astar_path(buscador.G, origen, destino)
-
-    # Transbordos: estaciones intermedias que están en más de una línea
-    transbordos = [
-        est for est in ruta[1:-1]
-        if sum(1 for l in lineas if est in l) > 1
-    ]
-
-    # Cálculo simple en minutos
-    tramos = len(ruta) - 1
-    minutos = tramos * 2 + len(transbordos) * 4
-
-    if accesibilidad:
-        minutos += 3
-    if tiempo:
-        minutos += 2
-
-    dt = datetime.strptime(f"{fechatxt} {horatxt[:5]}", "%Y-%m-%d %H:%M")
-    if dt.hour in (7, 8, 9, 18, 19):
-        minutos += 3
-    if dt.weekday() in (5, 6):
-        minutos += 2
-
-    llegada = (dt + timedelta(minutes=minutos)).strftime("%H:%M")
-
-    # Clima rápido de Monterrey
-    climaAdv = False
-    clima = None
+# clima actual de Monterrey (Open-Meteo). Si falla internet devuelve None y la web sigue funcionando
+def clima_actual():
+    url = "https://api.open-meteo.com/v1/forecast?latitude=25.6844&longitude=-100.3181&current=temperature_2m,wind_speed_10m,precipitation"
     try:
-        r = requests.get(
-            "https://api.open-meteo.com/v1/forecast?latitude=25.6844&longitude=-100.3181¤t=temperature_2m,precipitation",
-            timeout=5
-        )
+        r = requests.get(url, timeout=5)
         if r.status_code == 200:
-            clima = r.json().get("current")
-            if clima:
-                lluvia = clima.get("precipitation") or 0
-                viento = clima.get("wind_speed_10m") or 0
+            return r.json()["current"]
+    except (requests.RequestException, KeyError, ValueError):
+        pass
+    return None
 
-                if lluvia > 0 or viento >= 40 :
-                    climaAdv = True
-                    minutos += 3
-    except Exception:
-        clima = None
 
-    llegada = (dt + timedelta(minutes=minutos)).strftime("%H:%M")
+# pedido de calcular ruta: la web (index.html) manda origen, destino, fecha, hora y accesibilidad, y recibe la ruta
+@app.post("/buscar")
+def buscar():
+    datos = request.get_json() 
+    if datos is None:
+        datos = {} # para que las sigueintes lineas no fallen
+    origen = str(datos.get("origen", "")).strip().upper()
+    destino = str(datos.get("destino", "")).strip().upper() #se pasa a mayus porque las estaciones tambien estan así escritas
+    if origen == "":
+        return jsonify(error="Falta origen"), 400
+    if destino == "":
+        return jsonify(error="Falta destino"), 400
 
+    # fecha y hora de salida: si la web no las envia usamos las actuales de Monterrey
+    ahora = datetime.now(ZoneInfo("America/Monterrey"))
+    fecha = str(datos.get("fecha", ""))
+    hora = str(datos.get("hora", ""))[:5]
+    if fecha == "":
+        fecha = ahora.strftime("%Y-%m-%d")
+    if hora == "":
+        hora = ahora.strftime("%H:%M")
+    try:
+        hoy = datetime.strptime(fecha + " " + hora, "%Y-%m-%d %H:%M")
+    except ValueError:
+        return jsonify(error="Fecha u hora no válidas"), 400
+
+    # si no se envia se asume false
+    accesibilidad = bool(datos.get("accesibilidad", False))
+
+    # para pasarselo a la web
+    try:
+        resultado = gestorRutas.ruta(origen, destino, hoy)
+    # captura errores enlace con la web
+    except ValueError as e:
+        return jsonify(error=str(e)), 404
+    except nx.NetworkXNoPath:
+        return jsonify(error="No existe camino entre estas estaciones"), 404
+
+    # minutos que calcula el algoritmo (incluye esperas segun la hora) + extras
+    # A REVISAR
+    minutos = resultado["minutos"]
+    if accesibilidad:
+        minutos = minutos + 3
+
+    clima = clima_actual()
+    climaAdv = False
+    if clima is not None:
+        lluvia = clima.get("precipitation") or 0
+        viento = clima.get("wind_speed_10m") or 0
+        if lluvia > 0 or viento >= 40:
+            climaAdv = True
+            minutos = minutos + 3
+
+    minutos = round(minutos, 1)
+    llegada = (hoy + timedelta(minutes=minutos)).strftime("%H:%M")
+
+    # estos nombres son los que lee index.html
     return jsonify({
-        "ruta": ruta,
-        "transbordos": transbordos,
+        "ruta": resultado["ruta"],
+        "transbordos": resultado["transbordos"],
         "minutos": minutos,
         "llegada": llegada,
-        "fecha": fechatxt,
-        "hora": horatxt[:5],
+        "fecha": fecha,
+        "hora": hora,
         "clima": clima,
         "climaAdv": climaAdv
     })
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    # threaded=False: path() de Buscador modifica un diccionario compartido (coordenadas),
+    # asi que atendemos las peticiones de una en una
+    app.run(debug=True, threaded=False)

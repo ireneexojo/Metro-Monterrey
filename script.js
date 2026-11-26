@@ -1,5 +1,3 @@
-document.getElementById("buscar-ruta").addEventListener("click", buscarRuta);
-
 const nombres = [
     "TALLERES", "SAN BERNABÉ", "UNIDAD MODELO", "AZTLÁN", "PENITENCIARÍA", 
     "ALFONSO REYES", "MITRAS", "SIMÓN BOLÍVAR", "HOSPITAL", "EDISON", "CENTRAL", 
@@ -10,18 +8,6 @@ const nombres = [
     "COL. OBRERA", "METALÚRGICOS", "COL. MODERNA", "RUIZ CORTINES", "LOS ÁNGELES",
     "HOSPITAL METROPOLITANO"
 ];
-
-const lista = document.getElementById("listaEstaciones");
-nombres.forEach(n => {
-    const opcion = document.createElement("option");
-    opcion.value = n;
-    lista.appendChild(opcion);
-});
-
-document.querySelectorAll(".puntos circle").forEach((c, i) => {
-    c.dataset.nombre = nombres[i];
-    c.addEventListener("click", () => seleccionarEstacion(c.dataset.nombre));
-});
 
 async function buscarRuta() {
     guardarSeleccion();
@@ -76,7 +62,7 @@ function seleccionarEstacion(nombre) {
     const origen = document.getElementById("origen");
     const destino = document.getElementById("destino");
 
-    if(nombre === origen.value) return;
+    if(nombre === origen.value.toUpperCase()) return;
 
     if(origen.value === "" || destino.value !== "") {
         origen.value = nombre;
@@ -88,6 +74,20 @@ function seleccionarEstacion(nombre) {
 
     guardarSeleccion();
 }
+
+const lista = document.getElementById("listaEstaciones");
+nombres.forEach(n => {
+    const opcion = document.createElement("option");
+    opcion.value = n;
+    lista.appendChild(opcion);
+});
+
+document.querySelectorAll(".puntos circle").forEach((c, i) => {
+    c.dataset.nombre = nombres[i];
+    c.addEventListener("click", () => seleccionarEstacion(c.dataset.nombre));
+});
+
+document.getElementById("buscar-ruta").addEventListener("click", buscarRuta);
 
 document.getElementById("intercambiar").addEventListener("click", () => {
     const o = document.getElementById("origen");

@@ -71,52 +71,80 @@ class Buscador:
 
             ("laborable", "L1", "5:00", "6:30"): 10,
             ("laborable", "L1", "6:30", "9:30"): 4.2,
-            ("laborable", "L1", "9:30", "17:00"): 10,
+            ("laborable", "L1", "9:30", "10:00"): 10,
+            ("laborable", "L1", "10:00", "14:30"): 15,
+            ("laborable", "L1", "14:30", "17:00"): 10,
             ("laborable", "L1", "17:00", "20:00"): 4.2,
             ("laborable", "L1", "20:00", "22:30"): 10,
-            ("laborable", "L1", "22:30", "24:30"): 15,
+            ("laborable", "L1", "22:30", "23:45"): 15,
+            ("laborable", "L1", "23:45", "00:30"): 10,
 
             ("laborable", "L2", "5:00", "6:30"): 10,
             ("laborable", "L2", "6:30", "9:30"): 4,
-            ("laborable", "L2", "9:30", "17:00"): 10,
+            ("laborable", "L2", "9:30", "10:00"): 10,
+            ("laborable", "L2", "10:00", "14:30"): 15,
+            ("laborable", "L2", "14:30", "17:00"): 10,
             ("laborable", "L2", "17:00", "20:00"): 4,
             ("laborable", "L2", "20:00", "22:30"): 10,
-            ("laborable", "L2", "22:30", "24:30"): 15,
+            ("laborable", "L2", "22:30", "23:45"): 15,
+            ("laborable", "L2", "23:45", "00:30"): 10,
 
-            ("laborable", "L3", "5:00", "6:30"): 10,
+            ("laborable", "L3", "5:00", "6:30"): 15,
             ("laborable", "L3", "6:30", "9:30"): 4,
-            ("laborable", "L3", "9:30", "17:00"): 10,
+            ("laborable", "L3", "9:30", "17:00"): 15,
             ("laborable", "L3", "17:00", "20:00"): 4,
-            ("laborable", "L3", "20:00", "22:30"): 10,
-            ("laborable", "L3", "22:30", "24:30"): 15,
+            ("laborable", "L3", "20:00", "23:45"): 15,
+            ("laborable", "L3", "23:45", "00:30"): 10,
+
+            ("noLaborable", "L1", "5:00", "10:00"): 10,
+            ("noLaborable", "L1", "10:00", "14:30"): 15,
+            ("noLaborable", "L1", "14:30", "22:30"): 10,
+            ("noLaborable", "L1", "22:30", "23:45"): 15,
+            ("noLaborable", "L1", "23:45", "00:30"): 10,
+
+            ("noLaborable", "L2", "5:00", "10:00"): 10,
+            ("noLaborable", "L2", "10:00", "14:30"): 15,
+            ("noLaborable", "L2", "14:30", "22:30"): 10,
+            ("noLaborable", "L2", "22:30", "23:45"): 15,
+            ("noLaborable", "L2", "23:45", "00:30"): 10,
+
+            ("noLaborable", "L3", "5:00", "23:45"): 15,
+            ("noLaborable", "L3", "23:45", "00:30"): 10,
 
 
-            ("sabado", "L1", "5:00", "9:00"): 10,
-            ("sabado", "L1", "9:00", "22:00"): 12,
-            ("sabado", "L1", "22:00", "24:30"): 15,
+            # ("sabado", "L1", "5:00", "9:00"): 10,
+            # ("sabado", "L1", "9:00", "22:00"): 12,
+            # ("sabado", "L1", "22:00", "00:30"): 15,
 
-            ("sabado", "L2", "5:00", "9:00"): 10,
-            ("sabado", "L2", "9:00", "22:00"): 12,
-            ("sabado", "L2", "22:00", "24:30"): 15,
+            # ("sabado", "L2", "5:00", "9:00"): 10,
+            # ("sabado", "L2", "9:00", "22:00"): 12,
+            # ("sabado", "L2", "22:00", "00:30"): 15,
 
-            ("sabado", "L3", "5:00", "9:00"): 10,
-            ("sabado", "L3", "9:00", "22:00"): 12,
-            ("sabado", "L3", "22:00", "24:30"): 15,
+            # ("sabado", "L3", "5:00", "9:00"): 10,
+            # ("sabado", "L3", "9:00", "22:00"): 12,
+            # ("sabado", "L3", "22:00", "00:30"): 15,
 
 
-            ("domingo", "L1", "5:00", "9:00"): 12,
-            ("domingo", "L1", "9:00", "22:00"): 15,
-            ("domingo", "L1", "22:00", "24:30"): 15,
 
-            ("domingo", "L2", "5:00", "9:00"): 12,
-            ("domingo", "L2", "9:00", "22:00"): 15,
-            ("domingo", "L2", "22:00", "24:30"): 15,
+            # ("domingo", "L1", "5:00", "9:00"): 12,
+            # ("domingo", "L1", "9:00", "22:00"): 15,
+            # ("domingo", "L1", "22:00", "00:30"): 15,
 
-            ("domingo", "L3", "5:00", "9:00"): 12,
-            ("domingo", "L3", "9:00", "22:00"): 15,
-            ("domingo", "L3", "22:00", "24:30"): 15,
+            # ("domingo", "L2", "5:00", "9:00"): 12,
+            # ("domingo", "L2", "9:00", "22:00"): 15,
+            # ("domingo", "L2", "22:00", "00:30"): 15,
+
+            # ("domingo", "L3", "5:00", "9:00"): 12,
+            # ("domingo", "L3", "9:00", "22:00"): 15,
+            # ("domingo", "L3", "22:00", "00:30"): 15,
         }
         self.festivos = {(1,1), (2,2), (16, 3), (1, 4), (16, 9), (16, 11), (25, 11), (2, 4), (3, 4), (2, 11), (12, 12), (24, 12)}
+        self.horarioReducidoFiesta = {
+            (24, 12) : ("5:00", "23:00"),
+            (31, 12) : ("5:00", "23:00"),
+            (25, 12) : ("7:00", "00:30"),
+            (1, 1) : ("7:00", "00:30"),
+        }
         pass
 
     def path(self, origen, destino):
@@ -148,13 +176,15 @@ class Buscador:
             for i in range (len(linea)-1):
                 peso = 0
                 if linea[i] == origen:
-                    peso = self.getIntervalo(origen, "L" + str(lin), hoy)/2
+                    frecuencia = self.getIntervalo(origen, "L" + str(lin), hoy)
+                    peso = frecuencia/2                        
                 self.G.add_edge((linea[i], "L" + str(lin)), (linea[i + 1], "L" + str(lin)), weight=peso+self.pesos((linea[i], "L" + str(lin)),(linea[i + 1], "L" + str(lin))), tipo="linea")
 
         for estacion, lins in self.estaciones.items():
             if(len(lins) > 1):
                 for i in range(len(lins)-1):
-                    peso = self.getIntervalo(estacion, lins[i+1], hoy)/2
+                    frecuencia = self.getIntervalo(estacion, lins[i+1], hoy)
+                    peso = frecuencia/2
                     self.G.add_edge((estacion, lins[i]), (estacion, lins[i+1]), weight=peso+self.pesos((estacion, lins[i]), (estacion, lins[i+1])), tipo="transbordo")
         
     
@@ -193,7 +223,16 @@ class Buscador:
     def getIntervalo(self, inicio, linea, hoy):
         hora = hoy.time()
         if inicio not in self.estaciones:
-            return 0
+            msj = "El nodo no existe: " + str(inicio)
+            raise Exception(msj)
+        fecha = (hoy.date().day, hoy.date().month)
+        if(fecha in self.horarioReducidoFiesta):
+            horarioReducido = self.horarioReducidoFiesta[fecha]
+            hora_ini = datetime.strptime(horarioReducido[0], "%H:%M").time()
+            hora_fin = datetime.strptime(horarioReducido[1], "%H:%M").time()
+            if(hora < hora_ini or hora > hora_fin):
+                msj = "El día introducido es festivo y el metro no está disponible en ese horario: " + str(fecha) + ", " + str(horarioReducido)
+                raise Exception(msj)
         minutos = hora.hour * 60 + hora.minute
         for (dia, lin, ini, fin), frecuencia in self.frecuencias.items():
             tipoDia = self.getTipoDia(hoy)
@@ -207,16 +246,15 @@ class Buscador:
                     # tiempoEspera = (frecuencia - diferencia % frecuencia) % frecuencia
                     # return tiempoEspera
                     return frecuencia
-        return 0
+        msj = "El metro no está disponible en ese horario: " + str(hoy)
+        raise Exception(msj)
 
     def getTipoDia(self, hoy):
         dia = hoy.weekday()
         mes = hoy.month
-        if((dia, mes) in self.festivos or dia == 6):
-            return "domingo"
-        if(0 <= dia < 5):
-            return "laborable"
-        return "sabado"
+        if((dia, mes) in self.festivos or dia > 4):
+            return "noLaborable"
+        return "laborable"
 
 lineas = [
     ["TALLERES",
@@ -319,6 +357,7 @@ hoy = datetime.now(ZoneInfo("America/Monterrey"))
 hora = hoy.time()
 dia = hoy.date().weekday()
 print(hora.strftime("%H:%M:%S"))
+print(hoy)
 
 buscador.crearGrafo(lineas, origen, hoy)
 

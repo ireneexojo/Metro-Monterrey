@@ -3,8 +3,8 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 import networkx as nx
 import requests
-# flask: propio servidor
-# jsonify converite datos de Python al formato JSON (web)
+# Flask: propio servidor
+# jsonify: convierte datos de Python al formato JSON (web)
 # send_from_directory: envia fichero al navegador
 from flask import Flask, jsonify, request, send_from_directory
 from GestorRutas import GestorRutas
@@ -17,13 +17,14 @@ app = Flask(__name__)
 texto = open(os.path.join(CARPETA, "Buscador.py"), encoding="utf-8").read()
 texto = texto.split("buscador = Buscador()")[0]
 espacio = {}
-exec(texto, espacio) # ejecuta texto recordado
+exec(texto, espacio) # ejecuta texto recortado
 Buscador = espacio["Buscador"]
 lineas = espacio["lineas"]
 
 # Aqui ya no creamos el buscador: su grafo depende del origen y de la hora,
 # asi que el gestor de rutas crea uno nuevo en cada peticion
 gestorRutas = GestorRutas(Buscador, lineas)
+
 #todo lo anterior se ejecuta una sola vez al arrancar el servidor
 
 # get: pide sin enviar nada

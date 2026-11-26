@@ -229,11 +229,11 @@ body {
 }
 
 .puntos circle.origen {
-    fill: #f8e404;
+    fill: #5ed000;
 }
 
 .puntos circle.destino {
-    fill: #5ed000;
+    fill: #006400;
 }
 
 .busq-cont button.secundario {

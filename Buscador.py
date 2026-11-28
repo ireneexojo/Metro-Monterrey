@@ -9,6 +9,7 @@ class Buscador:
     def __init__(self):
         self.G = nx.Graph()
         self.estaciones = {}
+        self.estacionesCerradas = set()
         self.pesos_aristas = {
             (("TALLERES", "L1"), ("SAN BERNABÉ", "L1")): 2,
             (("SAN BERNABÉ", "L1"), ("UNIDAD MODELO", "L1")): 2,
@@ -21,10 +22,10 @@ class Buscador:
             (("HOSPITAL", "L1"), ("EDISON", "L1")): 2,
             (("EDISON", "L1"), ("CENTRAL", "L1")): 2,
             (("CENTRAL", "L1"), ("CUAUHTÉMOC", "L1")): 2,
-            (("CUAUHTÉMOC", "L1"), ("CUAUHTÉMOC", "L2")): 2,
+            (("CUAUHTÉMOC", "L1"), ("CUAUHTÉMOC", "L2")): 2, #transbordo
             (("CUAUHTÉMOC", "L1"), ("DEL GOLFO", "L1")): 2,
             (("DEL GOLFO", "L1"), ("FÉLIX U.GÓMEZ", "L1")): 2,
-            (("FÉLIX U.GÓMEZ", "L1"), ("FÉLIX U.GÓMEZ", "L3")): 2,
+            (("FÉLIX U.GÓMEZ", "L1"), ("FÉLIX U.GÓMEZ", "L3")): 2,#transbordo
             (("FÉLIX U.GÓMEZ", "L1"), ("PARQUE FUNDIDORA", "L1")): 2,
             (("PARQUE FUNDIDORA", "L1"), ("Y GRIEGA", "L1")): 2,
             (("Y GRIEGA", "L1"), ("ELOY CAVAZOS", "L1")): 2,
@@ -45,6 +46,7 @@ class Buscador:
             (("PADRE MIER", "L2"), ("GRAL. I. ZARAGOZA", "L2")): 2,
 
             (("GRAL. I. ZARAGOZA", "L3"), ("SANTA LUCÍA", "L3")): 2,
+            (("GRAL. I. ZARAGOZA", "L3"), ("GRAL. I. ZARAGOZA", "L2")): 2,#transbordo
             (("SANTA LUCÍA", "L3"), ("COL. OBRERA", "L3")): 1,
             (("COL. OBRERA", "L3"), ("FÉLIX U.GÓMEZ", "L3")): 2,
             (("FÉLIX U.GÓMEZ", "L3"), ("METALÚRGICOS", "L3")): 2,
@@ -52,6 +54,17 @@ class Buscador:
             (("COL. MODERNA", "L3"), ("RUIZ CORTINES", "L3")): 1,
             (("RUIZ CORTINES", "L3"), ("LOS ÁNGELES", "L3")): 2,
             (("LOS ÁNGELES", "L3"), ("HOSPITAL METROPOLITANO", "L3")): 2,
+
+            (("UNIVERSIDAD","transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO"), 
+                ("HOSPITAL METROPOLITANO", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO")):28,
+            (("UNIVERSIDAD","transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO"), ("UNIVERSIDAD", "L2")):1,#transbordo
+            (("UNIVERSIDAD","transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO"), ("HOSPITAL METROPOLITANO", "L3")):7,#transbordo
+            (("FÉLIX U.GÓMEZ","transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS"),("FÉLIX U.GÓMEZ","L3")):1,#Transbordo. Lo cuento desde que sale de la estación
+            (("FÉLIX U.GÓMEZ","transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS"),("FÉLIX U.GÓMEZ","L1")):1,#transbordo
+            (("Y GRIEGA","transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS"),("Y GRIEGA","L1")): 3,#transbordo
+            (("ELOY CAVAZOS","transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS"),("ELOY CAVAZOS","L1")): 2,
+            (("FÉLIX U.GÓMEZ","transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS"),("Y GRIEGA","transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS")): 9,
+            (("Y GRIEGA","transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS"), ("ELOY CAVAZOS","transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS")): 5           
         }
         self.frecuencias = {
             # ("L1", "5:00", "10:00"): 10,
@@ -96,6 +109,18 @@ class Buscador:
             ("laborable", "L3", "20:00", "23:45"): 15,
             ("laborable", "L3", "23:45", "00:30"): 10,
 
+            ("laborable", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO", "4:45", "7:00"): 15,
+            ("laborable", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO", "7:00", "9:30"): 8,
+            ("laborable", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO", "9:30", "18:30"): 15,
+            ("laborable", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO", "18:30", "20:30"): 8,
+            ("laborable", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO", "20:30", "23:59"): 15,
+
+            ("laborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "4:45", "7:00"): 15,
+            ("laborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "7:00", "9:30"): 8,
+            ("laborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "9:30", "18:30"): 15,
+            ("laborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "18:30", "20:30"): 8,
+            ("laborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "20:30", "23:59"): 15,
+
             ("noLaborable", "L1", "5:00", "10:00"): 10,
             ("noLaborable", "L1", "10:00", "14:30"): 15,
             ("noLaborable", "L1", "14:30", "22:30"): 10,
@@ -110,6 +135,18 @@ class Buscador:
 
             ("noLaborable", "L3", "5:00", "23:45"): 15,
             ("noLaborable", "L3", "23:45", "00:30"): 10,
+
+            ("laborable", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO", "4:45", "7:00"): 15,
+            ("laborable", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO", "7:00", "9:30"): 8,
+            ("laborable", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO", "9:30", "18:30"): 15,
+            ("laborable", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO", "18:30", "20:30"): 8,
+            ("laborable", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO", "20:30", "23:59"): 15,
+            
+            ("laborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "4:45", "7:00"): 15,
+            ("laborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "7:00", "9:30"): 8,
+            ("laborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "9:30", "18:30"): 15,
+            ("laborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "18:30", "20:30"): 8,
+            ("laborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "20:30", "23:59"): 15,
 
 
             # ("sabado", "L1", "5:00", "9:00"): 10,
@@ -145,10 +182,19 @@ class Buscador:
             (25, 12) : ("7:00", "00:30"),
             (1, 1) : ("7:00", "00:30"),
         }
+        self.subterraneas = ["REGINA",
+                "GRAL. ANAYA",
+                "CUAUHTÉMOC",
+                "ALAMEDA",
+                "FUNDADORES",
+                "PADRE MIER",
+                "GRAL. I. ZARAGOZA"]
         pass
 
     def path(self, origen, destino):
         if origen not in self.estaciones or destino not in self.estaciones:
+            return None
+        if origen in self.estacionesCerradas or destino in self.estacionesCerradas:
             return None
         nodoIni = ("Inicio", "L0")
         nodoFin = ("Fin", "L0")
@@ -164,29 +210,53 @@ class Buscador:
 
 
         path = nx.astar_path(self.G, nodoIni, nodoFin, heuristic=self.heuristica, weight="weight")
+        path.remove(("Inicio", "L0"))
+        path.remove(("Fin", "L0"))
         return path
 
-    def crearGrafo(self, lineas, origen, hoy):
+    def crearGrafo(self, lineas, origen, hoy, precipitaciones):
+        self.G.clear()
+        self.estaciones.clear()
+        self.estacionesCerradas.clear()
+        lluvia = self.lluvias(precipitaciones)
+        self.imprimirLluvias(lluvia)
+        # con lluvias torrenciales -> se suspenden las estaciones subterráneas
+        if lluvia == 4:
+            self.addCerradas(self.subterraneas)
         for lin, linea in enumerate(lineas, start=1):
+            if lin <=3:
+                l = "L" + str(lin)
+            if lin >=4:
+                l = "transmetro "+ linea[0] + "-" + linea[len(linea)-1]
             for estacion in linea:
                 if estacion not in self.estaciones:
                     self.estaciones[estacion] = []
-                self.estaciones[estacion].append("L" + str(lin))
-                self.G.add_node((estacion, "L" + str(lin)))
+                self.estaciones[estacion].append(l)
+                self.G.add_node((estacion, l))
             for i in range (len(linea)-1):
+                if linea[i] in self.estacionesCerradas or linea[i+1] in self.estacionesCerradas:
+                    continue
                 peso = 0
                 if linea[i] == origen:
-                    frecuencia = self.getIntervalo(origen, "L" + str(lin), hoy)
+                    frecuencia = self.getIntervalo(origen, l, hoy)
                     peso = frecuencia/2                        
-                self.G.add_edge((linea[i], "L" + str(lin)), (linea[i + 1], "L" + str(lin)), weight=peso+self.pesos((linea[i], "L" + str(lin)),(linea[i + 1], "L" + str(lin))), tipo="linea")
+                if lin <=3:                        
+                    self.G.add_edge((linea[i], l), (linea[i + 1], l), weight=peso+lluvia+self.pesos((linea[i], l),(linea[i + 1], l)), tipo="linea de metro")
+                if lin>= 4:
+                    self.G.add_edge((linea[i], l), (linea[i + 1], l), weight=peso+lluvia+self.pesos((linea[i], l),(linea[i + 1], l)), tipo="transmetro")
 
         for estacion, lins in self.estaciones.items():
+            if estacion in self.estacionesCerradas:
+                continue
             if(len(lins) > 1):
                 for i in range(len(lins)-1):
-                    frecuencia = self.getIntervalo(estacion, lins[i+1], hoy)
-                    peso = frecuencia/2
-                    self.G.add_edge((estacion, lins[i]), (estacion, lins[i+1]), weight=peso+self.pesos((estacion, lins[i]), (estacion, lins[i+1])), tipo="transbordo")
-        
+                    if origen == estacion:
+                        frecuencia = self.getIntervalo(estacion, lins[i+1], hoy)
+                        peso = frecuencia/2
+                    else: peso = 0
+                    for j in range(len(lins)):
+                            if((((estacion, lins[i]), (estacion, lins[j])) not in self.G.edges) and (i != j)):
+                                self.G.add_edge((estacion, lins[i]), (estacion, lins[j]), weight=peso+lluvia+self.pesos((estacion, lins[i]), (estacion, lins[i+1])), tipo="transbordo")
     
     def crearGrafoRuta(path):
         grafo = nx.Graph()
@@ -221,6 +291,7 @@ class Buscador:
         return peso
 
     def getIntervalo(self, inicio, linea, hoy):
+        print("intervalo: ", linea)
         hora = hoy.time()
         if inicio not in self.estaciones:
             msj = "El nodo no existe: " + str(inicio)
@@ -246,7 +317,7 @@ class Buscador:
                     # tiempoEspera = (frecuencia - diferencia % frecuencia) % frecuencia
                     # return tiempoEspera
                     return frecuencia
-        msj = "El metro no está disponible en ese horario: " + str(hoy)
+        msj = "El metro o transmetro no está disponible en ese horario: " + str(hoy)
         raise Exception(msj)
 
     def getTipoDia(self, hoy):
@@ -255,6 +326,30 @@ class Buscador:
         if((dia, mes) in self.festivos or dia > 4):
             return "noLaborable"
         return "laborable"
+
+    def lluvias(self, precipitaciones):
+        if(precipitaciones > 5 and precipitaciones <= 15):
+            return 1
+        elif(precipitaciones > 15 and precipitaciones <= 60):
+            return 2
+        elif(precipitaciones > 60):
+            return 4
+        return 0
+
+    def imprimirLluvias(self, lluvia):
+        match lluvia:
+            case 0:
+                print("No hay lluvias")
+            case 1:
+                print("Se han aplicado retrasos por lluvias ligeras")
+            case 2:
+                print("Se han aplicado retrasos por lluvias moderadas")
+            case 4:
+                print("Se han aplicado altos retrasos y cierre de estaciones por lluvias torrenciales")
+
+    def addCerradas(self, estaciones):
+        for estacion in estaciones:
+            self.estacionesCerradas.add(estacion)
 
 lineas = [
     ["TALLERES",
@@ -298,7 +393,10 @@ lineas = [
         "FÉLIX U.GÓMEZ",
         "COL. OBRERA",
         "SANTA LUCÍA",
-        "GRAL. I. ZARAGOZA"]
+        "GRAL. I. ZARAGOZA"],
+    ["UNIVERSIDAD", 
+        "HOSPITAL METROPOLITANO"],
+    ["FÉLIX U.GÓMEZ", "Y GRIEGA","ELOY CAVAZOS"] #línea félix u.goméz-dos ríos
 ]
 
 coordenadas = { 
@@ -342,7 +440,12 @@ coordenadas = {
     ("FÉLIX U.GÓMEZ", "L3"): (25.6840311, -100.2968987),
     ("COL. OBRERA", "L3"): (25.6783794, -100.2976537),
     ("SANTA LUCÍA", "L3"): (25.6706181, -100.2987536),
-    ("GRAL. I. ZARAGOZA", "L3"): (25.6678001, -100.3102761)
+    ("GRAL. I. ZARAGOZA", "L3"): (25.6678001, -100.3102761),
+    ("UNIVERSIDAD","transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO"): (25.7245117, -100.3081953),
+    ("HOSPITAL METROPOLITANO", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO"): (25.7139782, -100.2733317),
+    ("FÉLIX U.GÓMEZ", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS"):(25.6840311, -100.2968987),
+    ("Y GRIEGA", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS"): (25.6832811, -100.2794752),
+    ("ELOY CAVAZOS", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS"):(25.6801147, -100.2642872)
 }
 
 buscador = Buscador()
@@ -359,7 +462,24 @@ dia = hoy.date().weekday()
 print(hora.strftime("%H:%M:%S"))
 print(hoy)
 
-buscador.crearGrafo(lineas, origen, hoy)
+
+lat = 25.6844
+lon = -100.3181
+url = f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m,wind_speed_10m,precipitation&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m"
+r = requests.get(url)
+precipitaciones = None
+if(r.status_code == 200):
+    data = r.json()
+    temperature = data['current']['temperature_2m']
+    wind_speed = data['current']['wind_speed_10m']
+    precipitaciones = data['current']['precipitation']
+    print(f"Temperatura actual: {temperature}°C")
+    print(f"Velocidad del viento: {wind_speed} m/s")
+    print(f"Precipitaciones actuales: {precipitaciones} mm")
+else:
+    print("Error al obtener los datos del clima. Código de estado:", r.status_code)
+
+buscador.crearGrafo(lineas, origen, hoy, precipitaciones)
 
 try:
     path = buscador.path(origen, destino)
@@ -367,8 +487,6 @@ except nx.NetworkXNoPath:
     print("No hay camino entre", origen, "y", destino)
 
 if path != None:
-    path.remove(("Inicio", "L0"))
-    path.remove(("Fin", "L0"))
     print("El camino más corto entre", origen, "y", destino, "es:", path)
     peso = buscador.getPeso(path)
     print(peso)
@@ -385,17 +503,3 @@ else:
 # con api key:
 # r = requests.get("https://api.openweathermap.org/data/2.5/weather?lat=25.6844&lon=-100.3181&appid=YOUR_API_KEY")
 
-lat = 25.6844
-lon = -100.3181
-url = f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m,wind_speed_10m,precipitation&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m"
-r = requests.get(url)
-if(r.status_code == 200):
-    data = r.json()
-    temperature = data['current']['temperature_2m']
-    wind_speed = data['current']['wind_speed_10m']
-    precipitaciones = data['current']['precipitation']
-    print(f"Temperatura actual: {temperature}°C")
-    print(f"Velocidad del viento: {wind_speed} m/s")
-    print(f"Precipitaciones actuales: {precipitaciones} mm")
-else:
-    print("Error al obtener los datos del clima. Código de estado:", r.status_code)

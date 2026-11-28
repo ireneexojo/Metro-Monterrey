@@ -7,7 +7,9 @@ from zoneinfo import ZoneInfo
 class Buscador:
 
     def __init__(self):
-        self.G = nx.Graph()
+        # utilizamos un digrafo para poder utilizar las frecuencias correctas en los transbordos
+        # según la dirección de la línea: L1 -> L3 != L3 -> L1, ya que frecuencia(L1) != frecuencia(L3)
+        self.G = nx.DiGraph()
         self.estaciones = {}
         self.estacionesCerradas = set()
         self.pesos_aristas = {
@@ -58,7 +60,7 @@ class Buscador:
             (("UNIVERSIDAD","transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO"), 
                 ("HOSPITAL METROPOLITANO", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO")):28,
             (("UNIVERSIDAD","transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO"), ("UNIVERSIDAD", "L2")):1,#transbordo
-            (("UNIVERSIDAD","transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO"), ("HOSPITAL METROPOLITANO", "L3")):7,#transbordo
+            (("UNIVERSIDAD","transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO"), ("HOSPITAL METROPOLITANO", "L3")):7,
             (("FÉLIX U.GÓMEZ","transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS"),("FÉLIX U.GÓMEZ","L3")):1,#Transbordo. Lo cuento desde que sale de la estación
             (("FÉLIX U.GÓMEZ","transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS"),("FÉLIX U.GÓMEZ","L1")):1,#transbordo
             (("Y GRIEGA","transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS"),("Y GRIEGA","L1")): 3,#transbordo
@@ -109,17 +111,6 @@ class Buscador:
             ("laborable", "L3", "20:00", "23:45"): 15,
             ("laborable", "L3", "23:45", "00:30"): 10,
 
-            ("laborable", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO", "4:45", "7:00"): 15,
-            ("laborable", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO", "7:00", "9:30"): 8,
-            ("laborable", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO", "9:30", "18:30"): 15,
-            ("laborable", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO", "18:30", "20:30"): 8,
-            ("laborable", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO", "20:30", "23:59"): 15,
-
-            ("laborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "4:45", "7:00"): 15,
-            ("laborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "7:00", "9:30"): 8,
-            ("laborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "9:30", "18:30"): 15,
-            ("laborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "18:30", "20:30"): 8,
-            ("laborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "20:30", "23:59"): 15,
 
             ("noLaborable", "L1", "5:00", "10:00"): 10,
             ("noLaborable", "L1", "10:00", "14:30"): 15,
@@ -136,6 +127,7 @@ class Buscador:
             ("noLaborable", "L3", "5:00", "23:45"): 15,
             ("noLaborable", "L3", "23:45", "00:30"): 10,
 
+
             ("laborable", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO", "4:45", "7:00"): 15,
             ("laborable", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO", "7:00", "9:30"): 8,
             ("laborable", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO", "9:30", "18:30"): 15,
@@ -147,6 +139,18 @@ class Buscador:
             ("laborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "9:30", "18:30"): 15,
             ("laborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "18:30", "20:30"): 8,
             ("laborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "20:30", "23:59"): 15,
+
+            ("noLaborable", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO", "4:45", "7:00"): 15,
+            ("noLaborable", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO", "7:00", "9:30"): 8,
+            ("noLaborable", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO", "9:30", "18:30"): 15,
+            ("noLaborable", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO", "18:30", "20:30"): 8,
+            ("noLaborable", "transmetro UNIVERSIDAD-HOSPITAL METROPOLITANO", "20:30", "23:59"): 15,
+            
+            ("noLaborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "4:45", "7:00"): 15,
+            ("noLaborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "7:00", "9:30"): 8,
+            ("noLaborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "9:30", "18:30"): 15,
+            ("noLaborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "18:30", "20:30"): 8,
+            ("noLaborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "20:30", "23:59"): 15,
 
 
             # ("sabado", "L1", "5:00", "9:00"): 10,
@@ -204,7 +208,7 @@ class Buscador:
         for linea in self.estaciones[origen]:
             self.G.add_edge(nodoIni, (origen, linea), weight=0, tipo="linea")
         for linea in self.estaciones[destino]:
-            self.G.add_edge(nodoFin, (destino, linea), weight=0, tipo="linea")
+            self.G.add_edge((destino, linea), nodoFin, weight=0, tipo="linea")
         coordenadas[("Fin", "L0")] = coordenadas[(destino, self.estaciones[destino][0])] #coordenadas de Fin = coordenadas destino
         coordenadas[("Inicio", "L0")] = coordenadas[(origen, self.estaciones[origen][0])] ##coordenadas de Inicio = coordenadas origen
 
@@ -237,26 +241,34 @@ class Buscador:
                 if linea[i] in self.estacionesCerradas or linea[i+1] in self.estacionesCerradas:
                     continue
                 peso = 0
-                if linea[i] == origen:
+                if linea[i] == origen or linea[i + 1] == origen:
                     frecuencia = self.getIntervalo(origen, l, hoy)
-                    peso = frecuencia/2                        
+                    peso = frecuencia/2             
                 if lin <=3:                        
-                    self.G.add_edge((linea[i], l), (linea[i + 1], l), weight=peso+lluvia+self.pesos((linea[i], l),(linea[i + 1], l)), tipo="linea de metro")
+                    tipoLinea = "linea de metro"
                 if lin>= 4:
-                    self.G.add_edge((linea[i], l), (linea[i + 1], l), weight=peso+lluvia+self.pesos((linea[i], l),(linea[i + 1], l)), tipo="transmetro")
+                    tipoLinea = "transmetro"
+                
+                # arista sentido 1
+                self.G.add_edge((linea[i], l), (linea[i + 1], l), weight=peso + lluvia + self.pesos((linea[i], l), (linea[i+1], l)), tipo=tipoLinea)
+                # arista sentido 2
+                self.G.add_edge((linea[i + 1], l), (linea[i], l), weight=peso + lluvia + self.pesos((linea[i + 1], l), (linea[i], l)), tipo=tipoLinea)
 
         for estacion, lins in self.estaciones.items():
             if estacion in self.estacionesCerradas:
                 continue
+            if estacion == origen:
+                continue
             if(len(lins) > 1):
-                for i in range(len(lins)-1):
-                    if origen == estacion:
-                        frecuencia = self.getIntervalo(estacion, lins[i+1], hoy)
-                        peso = frecuencia/2
-                    else: peso = 0
+                for i in range(len(lins)):
                     for j in range(len(lins)):
-                            if((((estacion, lins[i]), (estacion, lins[j])) not in self.G.edges) and (i != j)):
-                                self.G.add_edge((estacion, lins[i]), (estacion, lins[j]), weight=peso+lluvia+self.pesos((estacion, lins[i]), (estacion, lins[i+1])), tipo="transbordo")
+                        if i == j:
+                            continue
+                        frecuencia = self.getIntervalo(estacion, lins[j], hoy)
+                        peso = frecuencia/2
+
+                        self.G.add_edge((estacion, lins[i]), (estacion, lins[j]), weight=peso+lluvia+self.pesos((estacion, lins[i]), (estacion, lins[j])), tipo="transbordo")
+                    
     
     def crearGrafoRuta(path):
         grafo = nx.Graph()
@@ -291,7 +303,6 @@ class Buscador:
         return peso
 
     def getIntervalo(self, inicio, linea, hoy):
-        print("intervalo: ", linea)
         hora = hoy.time()
         if inicio not in self.estaciones:
             msj = "El nodo no existe: " + str(inicio)
@@ -312,18 +323,19 @@ class Buscador:
                 hora_fin = datetime.strptime(fin, "%H:%M")
                 min_ini = hora_ini.hour * 60 + hora_ini.minute
                 min_fin = hora_fin.hour * 60 + hora_fin.minute
-                if min_ini <= minutos < min_fin:
-                    # diferencia = minutos - min_ini
-                    # tiempoEspera = (frecuencia - diferencia % frecuencia) % frecuencia
-                    # return tiempoEspera
+                if min_ini < min_fin:
+                    dentroHorario= min_ini <= minutos < min_fin
+                else:
+                    dentroHorario = minutos >= min_ini or minutos < min_fin
+                if dentroHorario:
                     return frecuencia
         msj = "El metro o transmetro no está disponible en ese horario: " + str(hoy)
         raise Exception(msj)
 
     def getTipoDia(self, hoy):
         dia = hoy.weekday()
-        mes = hoy.month
-        if((dia, mes) in self.festivos or dia > 4):
+        fecha = (hoy.day, hoy.month)
+        if(fecha in self.festivos or dia > 4):
             return "noLaborable"
         return "laborable"
 
@@ -467,7 +479,7 @@ lat = 25.6844
 lon = -100.3181
 url = f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m,wind_speed_10m,precipitation&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m"
 r = requests.get(url)
-precipitaciones = None
+precipitaciones = 0
 if(r.status_code == 200):
     data = r.json()
     temperature = data['current']['temperature_2m']

@@ -38,6 +38,43 @@ function htmlAccesibilidad(data) {
     return `<p class="acc-res acc-no">${ICONO_SILLA}<span><strong>Ruta no accesible:</strong> sin ascensor en ${acc.sinAscensor.join(", ")}.</span></p>`;
 }
 
+function mostrarRuta(ruta) {
+    mostrarMapaCompleto();
+    const mapa = document.getElementById("mapaInteract");
+    const nom = nombre => nombre.replace(" (transmetro)", "").toUpperCase();
+    const paradas = new Set(ruta.map(nom));
+
+    document.querySelectorAll(".puntos circle, .estaciones text, .icono-ascensor").forEach(el => {
+        if(paradas.has(el.dataset.nombre)) {
+            el.classList.add("en-ruta");
+        }
+    });
+
+    const tramos = document.querySelectorAll(".line");
+    for(let i=0; i < ruta.length - 1; i++) {
+        if(ruta[i + 1].includes("(transmetro)")) continue;
+
+        const estacionA = nom(ruta[i]);
+        const estacionB = nom(ruta[i + 1]);
+
+        tramos.forEach(tramo => {
+            const d = tramo.dataset.desde;
+            const h = tramo.dataset.hasta;
+            
+            if((d === estacionA && h === estacionB) || (d === estacionB && h === estacionA)) {
+                tramo.classList.add("en-ruta");
+            }
+        });
+    }
+
+    mapa.classList.add("filtrando");
+}
+
+function mostrarMapaCompleto() {
+    document.getElementById("mapaInteract").classList.remove("filtrando");
+    document.querySelectorAll(".en-ruta").forEach(el => el.classList.remove("en-ruta"));
+}
+
 async function buscarRuta() {
     guardarSeleccion();
 
@@ -58,9 +95,12 @@ async function buscarRuta() {
     const box = document.getElementById("resultados");
 
     if (data.error) {
+        mostrarMapaCompleto();
         box.innerHTML = `<p>${data.error}</p>`;
         return;
     }
+
+    mostrarRuta(data.ruta);
 
     let llegadatxt = "";
     if (data.climaAdv) {
@@ -95,6 +135,7 @@ function seleccionarEstacion(nombre) {
     if(nombre === origen.value.toUpperCase()) return;
 
     if(origen.value === "" || destino.value !== "") {
+        mostrarMapaCompleto();
         origen.value = nombre;
         destino.value = "";
     } else {
@@ -117,6 +158,10 @@ document.querySelectorAll(".puntos circle").forEach((c, i) => {
     c.addEventListener("click", () => seleccionarEstacion(c.dataset.nombre));
 });
 
+document.querySelectorAll(".estaciones text").forEach((t, i) => {
+    t.dataset.nombre = nombres[i];
+});
+
 document.getElementById("buscar-ruta").addEventListener("click", buscarRuta);
 
 document.getElementById("intercambiar").addEventListener("click", () => {
@@ -124,7 +169,11 @@ document.getElementById("intercambiar").addEventListener("click", () => {
     const d = document.getElementById("destino");
     [o.value, d.value] = [d.value, o.value];
     guardarSeleccion();
-    if(o.value !== "" && d.value !== "") buscarRuta();
+    if(o.value !== "" && d.value !== "") {
+        buscarRuta();
+    } else {
+        mostrarMapaCompleto();
+    }
 });
 
 document.getElementById("limpiar").addEventListener("click", () => {
@@ -134,7 +183,15 @@ document.getElementById("limpiar").addEventListener("click", () => {
     document.getElementById("hora").value = "";
     document.getElementById("accesibilidad").checked = false;
     document.getElementById("resultados").innerHTML = "<p>Aquí aparecerá su ruta</p>";
+    mostrarMapaCompleto();
     guardarSeleccion();
+});
+
+document.getElementById("opciones-avanzadas").addEventListener("click", () => {
+    const menu = document.getElementById("menu-avanzadas");
+    const boton = document.getElementById("opciones-avanzadas");
+    const estaOculto = menu.classList.toggle("oculto");
+    boton.textContent = estaOculto ? "Opciones avanzadas ▾" : "Opciones avanzadas ▴";
 });
 
 // Iconos de silla de ruedas junto a las estaciones con ascensor
@@ -148,6 +205,7 @@ document.querySelectorAll(".puntos circle").forEach(c => {
     icono.setAttribute("width", 20);
     icono.setAttribute("height", 20);
     icono.setAttribute("class", "icono-ascensor");
+    icono.dataset.nombre = c.dataset.nombre;
     const titulo = document.createElementNS(NS, "title");
     titulo.textContent = "Ascensor en " + c.dataset.nombre;
     icono.appendChild(titulo);

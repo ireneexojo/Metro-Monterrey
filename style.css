@@ -150,7 +150,7 @@ body {
     min-height: 200px;
     position: relative;
     margin-top: 10px;
-    padding: 32px 22px 22px
+    padding: 32px 22px 22px;
 }
 
 .res-cont h2 {
@@ -282,4 +282,40 @@ body {
 #resultados .acc-no {
     background-color: #fce6e6;
     color: #b00000;
+}
+
+
+.oculto {
+    display: none;
+}
+
+.icono-ascensor {
+    cursor: help;
+}
+
+#menu-avanzadas {
+    background-color: #f9f9f9;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #ececec;
+}
+
+#menu-avanzadas > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#menu-avanzadas input[type="checkbox"] {
+    accent-color: #b00000;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+#mapaInteract.filtrando .line:not(.en-ruta),
+#mapaInteract.filtrando .puntos circle:not(.en-ruta),
+#mapaInteract.filtrando .estaciones text:not(.en-ruta),
+#mapaInteract.filtrando .icono-ascensor:not(.en-ruta) {
+    display: none;
 }

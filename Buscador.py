@@ -69,21 +69,6 @@ class Buscador:
             (("Y GRIEGA","transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS"), ("ELOY CAVAZOS","transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS")): 5           
         }
         self.frecuencias = {
-            # ("L1", "5:00", "10:00"): 10,
-            # ("L1", "10:00", "14:30"): 15,
-            # ("L1", "14:30", "22:30"): 10,
-            # ("L1", "22:30", "23:45"): 15,
-            # ("L1", "23:45", "23:55"): 10,
-
-            # ("L2", "5:00", "10:00"): 10,
-            # ("L2", "10:00", "14:30"): 15,
-            # ("L2", "14:30", "22:30"): 10,
-            # ("L2", "22:30", "23:45"): 15,
-            # ("L2", "23:45", "23:55"): 10,
-
-            # ("L3", "5:00", "23:45"): 15,
-            # ("L3", "23:45", "23:55"): 10,
-
             ("laborable", "L1", "5:00", "6:30"): 10,
             ("laborable", "L1", "6:30", "9:30"): 4.2,
             ("laborable", "L1", "9:30", "10:00"): 10,
@@ -152,32 +137,6 @@ class Buscador:
             ("noLaborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "18:30", "20:30"): 8,
             ("noLaborable", "transmetro FÉLIX U.GÓMEZ-ELOY CAVAZOS", "20:30", "23:59"): 15,
 
-
-            # ("sabado", "L1", "5:00", "9:00"): 10,
-            # ("sabado", "L1", "9:00", "22:00"): 12,
-            # ("sabado", "L1", "22:00", "00:30"): 15,
-
-            # ("sabado", "L2", "5:00", "9:00"): 10,
-            # ("sabado", "L2", "9:00", "22:00"): 12,
-            # ("sabado", "L2", "22:00", "00:30"): 15,
-
-            # ("sabado", "L3", "5:00", "9:00"): 10,
-            # ("sabado", "L3", "9:00", "22:00"): 12,
-            # ("sabado", "L3", "22:00", "00:30"): 15,
-
-
-
-            # ("domingo", "L1", "5:00", "9:00"): 12,
-            # ("domingo", "L1", "9:00", "22:00"): 15,
-            # ("domingo", "L1", "22:00", "00:30"): 15,
-
-            # ("domingo", "L2", "5:00", "9:00"): 12,
-            # ("domingo", "L2", "9:00", "22:00"): 15,
-            # ("domingo", "L2", "22:00", "00:30"): 15,
-
-            # ("domingo", "L3", "5:00", "9:00"): 12,
-            # ("domingo", "L3", "9:00", "22:00"): 15,
-            # ("domingo", "L3", "22:00", "00:30"): 15,
         }
         self.festivos = {(1,1), (2,2), (16, 3), (1, 4), (16, 9), (16, 11), (25, 11), (2, 4), (3, 4), (2, 11), (12, 12), (24, 12)}
         self.horarioReducidoFiesta = {
@@ -186,7 +145,8 @@ class Buscador:
             (25, 12) : ("7:00", "00:30"),
             (1, 1) : ("7:00", "00:30"),
         }
-        self.subterraneas = ["REGINA",
+        self.subterraneas = ["TALLERES",
+                "REGINA",
                 "GRAL. ANAYA",
                 "CUAUHTÉMOC",
                 "ALAMEDA",
@@ -507,11 +467,3 @@ if path != None:
     plt.show()
 else:
     print("Alguno de los nodos ingresados no existe en el grafo.")
-
-            
-
-# Coordenadas de Monterrey, México:
-# 25.6844, -100.3181
-# con api key:
-# r = requests.get("https://api.openweathermap.org/data/2.5/weather?lat=25.6844&lon=-100.3181&appid=YOUR_API_KEY")
-

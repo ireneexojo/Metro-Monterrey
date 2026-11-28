@@ -90,30 +90,28 @@ def buscar():
     # si no se envia se asume false
     accesibilidad = bool(datos.get("accesibilidad", False))
 
+    # se pide ahora antes de calcular, porque Buscador lo necesita para constrir el grafo
+    # si no hay internet clima es None y usamos 0 mm
+    clima = clima_actual()
+    precipitaciones = 0
+    if clima is not None:
+        precipitaciones = clima.get("precipitation") or 0
+
     # para pasarselo a la web
     try:
-        resultado = gestorRutas.ruta(origen, destino, hoy)
+        resultado = gestorRutas.ruta(origen, destino, hoy, precipitaciones)
     # captura errores enlace con la web
     except ValueError as e:
         return jsonify(error=str(e)), 404
     except nx.NetworkXNoPath:
         return jsonify(error="No existe camino entre estas estaciones"), 404
 
-    # minutos que calcula el algoritmo (incluye esperas segun la hora) + extras
-    # A REVISAR
+    # minutos que calcula el algoritmo (incluye esperas segun la hora) 
     minutos = resultado["minutos"]
-    if accesibilidad:
-        minutos = minutos + 3
-
-    clima = clima_actual()
-    climaAdv = False
-    if clima is not None:
-        lluvia = clima.get("precipitation") or 0
-        viento = clima.get("wind_speed_10m") or 0
-        if lluvia > 0 or viento >= 40:
-            climaAdv = True
-            minutos = minutos + 3
-
+    
+    #Buscador ya aplica mins por lluvia
+    climaAdv = resultado["lluvia"] > 0
+   
     minutos = round(minutos, 1)
     llegada = (hoy + timedelta(minutes=minutos)).strftime("%H:%M")
 

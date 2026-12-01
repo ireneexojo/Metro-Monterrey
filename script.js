@@ -87,7 +87,7 @@ async function buscarRuta() {
             fecha: document.getElementById("fecha")?.value || "",
             hora: document.getElementById("hora")?.value || "",
             accesibilidad: document.getElementById("accesibilidad")?.checked || false,
-            tiempo: document.getElementById("tiempo")?.checked || false
+            precipitaciones: document.getElementById("precipitaciones")?.value || ""
         })
     });
 
@@ -182,6 +182,7 @@ document.getElementById("limpiar").addEventListener("click", () => {
     document.getElementById("fecha").value = "";
     document.getElementById("hora").value = "";
     document.getElementById("accesibilidad").checked = false;
+    document.getElementById("precipitaciones").value = "";
     document.getElementById("resultados").innerHTML = "<p>Aquí aparecerá su ruta</p>";
     mostrarMapaCompleto();
     guardarSeleccion();
@@ -215,6 +216,12 @@ document.querySelectorAll(".puntos circle").forEach(c => {
 
 // Al marcar/desmarcar "Accesibilidad" se recalcula para mostrar u ocultar el mensaje
 document.getElementById("accesibilidad").addEventListener("change", () => {
+    const o = document.getElementById("origen").value;
+    const d = document.getElementById("destino").value;
+    if (o !== "" && d !== "") buscarRuta();
+});
+
+document.getElementById("precipitaciones").addEventListener("change", () => {
     const o = document.getElementById("origen").value;
     const d = document.getElementById("destino").value;
     if (o !== "" && d !== "") buscarRuta();

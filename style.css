@@ -319,3 +319,12 @@ body {
 #mapaInteract.filtrando .icono-ascensor:not(.en-ruta) {
     display: none;
 }
+
+#menu-avanzadas input[type="number"] {
+    padding: 6px 8px;
+    border: 1px solid #fce6e6;
+    border-radius: 8px;
+    font-size: 13px;
+    flex: 1;
+    min-width: 0;
+}

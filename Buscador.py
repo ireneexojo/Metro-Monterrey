@@ -265,8 +265,7 @@ class Buscador:
         return grafo
 
     def heuristica(self,a,b):
-        heuristica = geodesic(coordenadas[a], coordenadas[b]).km
-        # print(a,"-",b,": ",heuristica) #para depurar
+        heuristica = ((geodesic(coordenadas[a], coordenadas[b]).km)*60)/80 #el metro y transmetro van como máximo a 80 km/h
         return heuristica
 
     def pesos(self, a, b):

@@ -450,8 +450,7 @@ buscador = Buscador()
 
 origen = input("Ingrese el nodo de origen: ").upper()
 destino = input("Ingrese el nodo de destino: ").upper()
-# hoy = datetime.now(ZoneInfo("America/Monterrey"))
-hoy = datetime.now(ZoneInfo("Europe/Madrid"))
+hoy = datetime.now(ZoneInfo("America/Monterrey"))
 hora = hoy.time()
 dia = hoy.date().weekday()
 print(hora.strftime("%H:%M:%S"))
@@ -474,7 +473,7 @@ if(r.status_code == 200):
 else:
     print("Error al obtener los datos del clima. Código de estado:", r.status_code)
 
-buscador.crearGrafo(lineas, origen, hoy, 40, False)
+buscador.crearGrafo(lineas, origen, hoy, 0, False)
 
 try:
     path = buscador.path(origen, destino)

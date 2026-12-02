@@ -199,14 +199,14 @@ class Buscador:
         path.remove(("Fin", "L0"))
         return path
 
-    def crearGrafo(self, lineas, origen, hoy, precipitaciones, accesibilidad = False):
+    def crearGrafo(self, lineas, origen, hoy, precipitaciones, accesibilidad = False, salida = []):
         self.G.clear()
         self.estaciones.clear()
         self.estacionesCerradas.clear()
         lluvia = self.lluvias(precipitaciones)
-        self.imprimirLluvias(lluvia)
+        self.avisosLluvia(lluvia, salida)
         # con lluvias torrenciales -> se suspenden las estaciones subterráneas
-        if lluvia == 4:
+        if lluvia == 2:
             self.addCerradas(self.subterraneas)
         for lin, linea in enumerate(lineas, start=1):
             if lin <=3:
@@ -329,16 +329,16 @@ class Buscador:
             return 2
         return 0
 
-    def imprimirLluvias(self, lluvia):
+    def avisosLluvia(self, lluvia, salida):
         match lluvia:
-            case 0:
-                print("No hay lluvias")
+            # case 0:
+            #     salida.append("No hay lluvias")
+            case 0.5:
+                salida.append("Se han aplicado retrasos por lluvias ligeras")
             case 1:
-                print("Se han aplicado retrasos por lluvias ligeras")
+                salida.append("Se han aplicado retrasos por lluvias moderadas")
             case 2:
-                print("Se han aplicado retrasos por lluvias moderadas")
-            case 4:
-                print("Se han aplicado altos retrasos y cierre de estaciones por lluvias torrenciales")
+                salida.append("Se han aplicado altos retrasos y cierre de estaciones por lluvias torrenciales")
 
     def addCerradas(self, estaciones):
         for estacion in estaciones:

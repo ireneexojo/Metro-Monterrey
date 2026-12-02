@@ -30,10 +30,10 @@ class GestorRutas:
             raise ValueError("La estación " + origen + "no existe")
         if destino not in todas:
             raise ValueError("La estación " + destino + "no existe")
-        
+        avisos = []
         buscador = self.Buscador(); 
         try: 
-            buscador.crearGrafo(self.lineas, origen, hoy, precipitaciones)
+            buscador.crearGrafo(self.lineas, origen, hoy, precipitaciones, salida=avisos)
         except Exception as e: # Buscador avisa de que el metro esta cerrado con una Exception
             if type(e) != Exception:
                 raise
@@ -76,4 +76,5 @@ class GestorRutas:
         resultado["transbordos"] = transbordos
         resultado["minutos"] = minutos
         resultado["lluvia"] = buscador.lluvias(precipitaciones)
+        resultado["avisos"] = avisos
         return resultado

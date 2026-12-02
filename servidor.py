@@ -138,7 +138,8 @@ def buscar():
         "fecha": fecha,
         "hora": hora,
         "clima": clima,
-        "climaAdv": climaAdv
+        "climaAdv": climaAdv,
+        "avisos": resultado["avisos"]
     })
 
 

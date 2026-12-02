@@ -322,11 +322,11 @@ class Buscador:
 
     def lluvias(self, precipitaciones):
         if(precipitaciones > 5 and precipitaciones <= 15):
-            return 1
+            return 0.5
         elif(precipitaciones > 15 and precipitaciones <= 60):
-            return 2
+            return 1
         elif(precipitaciones > 60):
-            return 4
+            return 2
         return 0
 
     def imprimirLluvias(self, lluvia):
@@ -474,7 +474,7 @@ if(r.status_code == 200):
 else:
     print("Error al obtener los datos del clima. Código de estado:", r.status_code)
 
-buscador.crearGrafo(lineas, origen, hoy, precipitaciones, False)
+buscador.crearGrafo(lineas, origen, hoy, 40, False)
 
 try:
     path = buscador.path(origen, destino)

@@ -24,7 +24,7 @@ class GestorRutas:
     #calcula la ruta (hoy es un tipo datetime con fecha y hora de salida)
     #devuelve nombres de est., trasbordos y minutos
 
-    def ruta(self, origen, destino, hoy, precipitaciones):
+    def ruta(self, origen, destino, hoy, precipitaciones, accesibilidad=False):
         todas = self.estaciones() # comprobamos que existan
         if origen not in todas:
             raise ValueError("La estación " + origen + "no existe")
@@ -33,7 +33,7 @@ class GestorRutas:
         avisos = []
         buscador = self.Buscador(); 
         try: 
-            buscador.crearGrafo(self.lineas, origen, hoy, precipitaciones, salida=avisos)
+            buscador.crearGrafo(self.lineas, origen, hoy, precipitaciones, accesibilidad=accesibilidad, salida=avisos)
         except Exception as e: # Buscador avisa de que el metro esta cerrado con una Exception
             if type(e) != Exception:
                 raise

@@ -69,10 +69,12 @@ def buscar():
         datos = {} # para que las sigueintes lineas no fallen
     origen = str(datos.get("origen", "")).strip().upper()
     destino = str(datos.get("destino", "")).strip().upper() #se pasa a mayus porque las estaciones tambien estan así escritas
+    accesibilidad = datos.get("accesibilidad", False)
     if origen == "":
         return jsonify(error="Falta origen"), 400
     if destino == "":
         return jsonify(error="Falta destino"), 400
+    
 
     # fecha y hora de salida: si la web no las envia usamos las actuales de Monterrey
     ahora = datetime.now(ZoneInfo("America/Monterrey"))
@@ -113,7 +115,7 @@ def buscar():
 
     # para pasarselo a la web
     try:
-        resultado = gestorRutas.ruta(origen, destino, hoy, precipitaciones)
+        resultado = gestorRutas.ruta(origen, destino, hoy, precipitaciones, accesibilidad)
     # captura errores enlace con la web
     except ValueError as e:
         return jsonify(error=str(e)), 404

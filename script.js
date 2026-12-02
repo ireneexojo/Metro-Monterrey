@@ -104,13 +104,8 @@ async function buscarRuta() {
 
     mostrarRuta(data.ruta);
 
-    let llegadatxt = "";
-    if (data.climaAdv) {
-        llegadatxt = `AVISO: Clima adverso -> ${data.minutos}`;
-    }
-    else {
-        llegadatxt = `${data.llegada} (${data.minutos} min)`;
-    }
+    let llegadatxt = `${data.llegada} (${data.minutos} min)`;
+    
     box.innerHTML = `
         <p><strong>Ruta:</strong> ${data.ruta.join(" → ")}</p>
         <p><strong>Transbordos:</strong> ${data.transbordos.length ? data.transbordos.join(", ") : "Ninguno"}</p>

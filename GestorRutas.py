@@ -27,9 +27,9 @@ class GestorRutas:
     def ruta(self, origen, destino, hoy, precipitaciones, accesibilidad=False):
         todas = self.estaciones() # comprobamos que existan
         if origen not in todas:
-            raise ValueError("La estación " + origen + "no existe")
+            raise ValueError("La estación " + origen + " no existe")
         if destino not in todas:
-            raise ValueError("La estación " + destino + "no existe")
+            raise ValueError("La estación " + destino + " no existe")
         avisos = []
         buscador = self.Buscador(); 
         try: 

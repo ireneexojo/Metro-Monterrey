@@ -153,6 +153,27 @@ class Buscador:
                 "FUNDADORES",
                 "PADRE MIER",
                 "GRAL. I. ZARAGOZA"]
+        self.accesibles = [
+                #L1: 3
+                "SAN BERNABÉ",
+                "CUAUHTÉMOC",
+                "FÉLIX U.GÓMEZ",
+                #L2: 8 (junto con Cuauhtémoc)
+                "SENDERO", 
+                "SANTIAGO TAPIA", 
+                "SAN NICOLÁS", 
+                "ANÁHUAC", 
+                "UNIVERSIDAD", 
+                "NIÑOS HÉROES", 
+                "REGINA",
+                #L3: 8 (junto con Félix U. Gómez)
+                "HOSPITAL METROPOLITANO", 
+                "LOS ÁNGELES", 
+                "RUIZ CORTINES", 
+                "COL. MODERNA", 
+                "METALÚRGICOS", 
+                "COL. OBRERA", 
+                "SANTA LUCÍA"]
         pass
 
     def path(self, origen, destino):
@@ -178,7 +199,7 @@ class Buscador:
         path.remove(("Fin", "L0"))
         return path
 
-    def crearGrafo(self, lineas, origen, hoy, precipitaciones):
+    def crearGrafo(self, lineas, origen, hoy, precipitaciones, accesibilidad):
         self.G.clear()
         self.estaciones.clear()
         self.estacionesCerradas.clear()
@@ -226,7 +247,8 @@ class Buscador:
                             continue
                         frecuencia = self.getIntervalo(estacion, lins[j], hoy)
                         peso = frecuencia/2
-
+                        if accesibilidad and estacion not in self.accesibles:
+                            peso += 20
                         self.G.add_edge((estacion, lins[i]), (estacion, lins[j]), weight=peso+lluvia+self.pesos((estacion, lins[i]), (estacion, lins[j])), tipo="transbordo")
                     
     
@@ -321,7 +343,8 @@ class Buscador:
 
     def addCerradas(self, estaciones):
         for estacion in estaciones:
-            self.estacionesCerradas.add(estacion)
+            if estacion not in self.estacionesCerradas:
+                self.estacionesCerradas.add(estacion)
 
 lineas = [
     ["TALLERES",
@@ -428,7 +451,8 @@ buscador = Buscador()
 
 origen = input("Ingrese el nodo de origen: ").upper()
 destino = input("Ingrese el nodo de destino: ").upper()
-hoy = datetime.now(ZoneInfo("America/Monterrey"))
+# hoy = datetime.now(ZoneInfo("America/Monterrey"))
+hoy = datetime.now(ZoneInfo("Europe/Madrid"))
 hora = hoy.time()
 dia = hoy.date().weekday()
 print(hora.strftime("%H:%M:%S"))
@@ -451,7 +475,7 @@ if(r.status_code == 200):
 else:
     print("Error al obtener los datos del clima. Código de estado:", r.status_code)
 
-buscador.crearGrafo(lineas, origen, hoy, precipitaciones)
+buscador.crearGrafo(lineas, origen, hoy, precipitaciones, False)
 
 try:
     path = buscador.path(origen, destino)

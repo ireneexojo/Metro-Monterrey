@@ -199,7 +199,7 @@ class Buscador:
         path.remove(("Fin", "L0"))
         return path
 
-    def crearGrafo(self, lineas, origen, hoy, precipitaciones, accesibilidad):
+    def crearGrafo(self, lineas, origen, hoy, precipitaciones, accesibilidad = False):
         self.G.clear()
         self.estaciones.clear()
         self.estacionesCerradas.clear()

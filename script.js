@@ -55,7 +55,6 @@ function mostrarRuta(ruta) {
 
     const tramos = document.querySelectorAll(".line");
     for(let i=0; i < ruta.length - 1; i++) {
-        if(ruta[i + 1].includes("(transmetro)")) continue;
 
         const estacionA = nom(ruta[i]);
         const estacionB = nom(ruta[i + 1]);

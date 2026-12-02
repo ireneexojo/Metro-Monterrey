@@ -201,6 +201,17 @@ body {
     stroke: #ff0000;
 }
 
+.transmetro1 {
+    stroke: #1c8ef2d4;
+    stroke-dasharray: 12 12;
+}
+
+.transmetro2 {
+    stroke: #8220fad4;
+    stroke-dasharray: 12 12;
+}
+
+
 .puntos circle {
     fill: white;
     stroke: #000000;

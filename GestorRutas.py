@@ -58,6 +58,7 @@ class GestorRutas:
         ruta = []
         transbordos = []
         estacion_anterior = ""
+        linea_anterior = ""
         for nodo in camino: 
             estacion = nodo[0]
             linea = nodo[1]

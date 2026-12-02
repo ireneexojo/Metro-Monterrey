@@ -199,13 +199,24 @@ document.getElementById("opciones-avanzadas").addEventListener("click", () => {
 });
 
 // Iconos de silla de ruedas junto a las estaciones con ascensor
+const textosMapa = [...document.querySelectorAll(".estaciones text")];
+
 document.querySelectorAll(".puntos circle").forEach(c => {
     if (!ESTACIONES_ASCENSOR.has(c.dataset.nombre)) return;
+    const cx = +c.getAttribute("cx");
+    const cy = +c.getAttribute("cy");
+    const txt = textosMapa.find(t => t.dataset.nombre === c.dataset.nombre);
+    const tx = txt ? +txt.getAttribute("x") : cx;
+    const ty = txt ? +txt.getAttribute("y") : cy;
+
+    const dx = Math.abs(tx - cx) < 25 && ty < cy ? -10 : (tx < cx ? 14 : -34);
+    const dy = Math.abs(tx - cx) < 25 && ty < cy ? 14 : -10;
+
     const NS = "http://www.w3.org/2000/svg";
     const icono = document.createElementNS(NS, "use");
     icono.setAttribute("href", "#icono-silla");
-    icono.setAttribute("x", +c.getAttribute("cx") + 15);
-    icono.setAttribute("y", +c.getAttribute("cy") - 10);
+    icono.setAttribute("x", cx + dx);
+    icono.setAttribute("y", cy + dy);
     icono.setAttribute("width", 20);
     icono.setAttribute("height", 20);
     icono.setAttribute("class", "icono-ascensor");

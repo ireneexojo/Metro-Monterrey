@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 class Buscador:
 
     def __init__(self):
-        # utilizamos un digrafo para poder utilizar las frecuencias correctas en los transbordos
+        # utilizamos un digrafo para poder usar las frecuencias correctas en los transbordos
         # según la dirección de la línea: L1 -> L3 != L3 -> L1, ya que frecuencia(L1) != frecuencia(L3)
         self.G = nx.DiGraph()
         self.estaciones = {}
@@ -331,8 +331,6 @@ class Buscador:
 
     def avisosLluvia(self, lluvia, salida):
         match lluvia:
-            # case 0:
-            #     salida.append("No hay lluvias")
             case 0.5:
                 salida.append("Se han aplicado retrasos por lluvias ligeras")
             case 1:

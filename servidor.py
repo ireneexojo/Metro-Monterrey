@@ -87,8 +87,16 @@ def buscar():
     except ValueError:
         return jsonify(error="Fecha u hora no válidas"), 400
 
-    # si no se envia se asume false
-    accesibilidad = bool(datos.get("accesibilidad", False))
+    # precipitaciones en conf. avanzadas. vacio = automatico
+    lluvia_escrita = str(datos.get("precipitaciones", "")).strip()
+    lluvia_usuario = None
+    if lluvia_escrita != "":
+        try:
+            lluvia_usuario = float(lluvia_escrita)
+        except ValueError:
+            return jsonify(error="Las precipitaciones deben ser un número (mm)"), 400
+        if lluvia_usuario < 0:
+            return jsonify(error="Las precipitaciones no pueden ser negativas"), 400
 
     # se pide ahora antes de calcular, porque Buscador lo necesita para constrir el grafo
     # si no hay internet clima es None y usamos 0 mm
@@ -96,6 +104,12 @@ def buscar():
     precipitaciones = 0
     if clima is not None:
         precipitaciones = clima.get("precipitation") or 0
+
+    # si el user escribe un valor, manda el suyo 
+    if lluvia_usuario is not None:
+        precipitaciones = lluvia_usuario
+    if clima is not None:
+            clima["precipitation"] = precipitaciones
 
     # para pasarselo a la web
     try:
@@ -129,6 +143,6 @@ def buscar():
 
 
 if __name__ == "__main__":
-    # threaded=False: path() de Buscador modifica un diccionario compartido (coordenadas),
+    # threaded=False: path() de Buscador modifica un diccionario compartido,
     # asi que atendemos las peticiones de una en una
     app.run(debug=True, threaded=False)

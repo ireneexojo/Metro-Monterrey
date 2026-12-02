@@ -70,9 +70,11 @@ def buscar():
     origen = str(datos.get("origen", "")).strip().upper()
     destino = str(datos.get("destino", "")).strip().upper() #se pasa a mayus porque las estaciones tambien estan así escritas
     accesibilidad = datos.get("accesibilidad", False)
-    if origen == "":
+    if origen == "" and destino == "":
+        return jsonify(error= "Faltan origen y destino")
+    elif origen == "":
         return jsonify(error="Falta origen"), 400
-    if destino == "":
+    elif destino == "":
         return jsonify(error="Falta destino"), 400
     
 

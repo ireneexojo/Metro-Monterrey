@@ -117,9 +117,14 @@ async function buscarRuta() {
         <p><strong>Salida:</strong> ${data.fecha} ${data.hora} · <strong>Llegada:</strong> ${llegadatxt}</p>
         ${data.clima ? `<p><strong>Clima Monterrey:</strong> ${data.clima.temperature_2m}°C, lluvia ${data.clima.precipitation} mm</p>` : ""}
         ${htmlAccesibilidad(data)}
+        ${avisosLluvia(data)}
     `;
 }
 
+function avisosLluvia(data) {
+    if (!data.avisos || !data.avisos.length) return "";
+    return data.avisos.map(msg => `<p class="aviso-lluvia">${msg}</p>`).join("");
+}
 function guardarSeleccion() {
     const o = document.getElementById("origen").value.toUpperCase();
     const d = document.getElementById("destino").value.toUpperCase();

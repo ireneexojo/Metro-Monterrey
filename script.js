@@ -10,8 +10,11 @@ const nombres = [
 ];
 
 const ESTACIONES_ASCENSOR = new Set([
-    "REGINA", "NIÑOS HÉROES", "UNIVERSIDAD", "ANÁHUAC",
-    "SAN NICOLÁS", "SANTIAGO TAPIA", "SENDERO"
+    "SAN BERNABÉ", "CUAUHTÉMOC", "FÉLIX U.GÓMEZ",
+    "SENDERO", "SANTIAGO TAPIA", "SAN NICOLÁS", "ANÁHUAC",
+    "UNIVERSIDAD", "NIÑOS HÉROES", "REGINA",
+    "HOSPITAL METROPOLITANO", "LOS ÁNGELES", "RUIZ CORTINES",
+    "COL. MODERNA", "METALÚRGICOS", "COL. OBRERA", "SANTA LUCÍA"
 ]);
 
 const ICONO_SILLA = `<svg class="ico-silla" viewBox="0 0 24 24"><use href="#icono-silla"/></svg>`;
